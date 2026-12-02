@@ -21,6 +21,10 @@ a polish step — build it in from the first line. This checklist is tailored to
 
 ## Operable
 
+`--accent` in the snippets below is the focus colour. Define it from the brand kit —
+`--accent: var(--brand-color-focus, #2F5BEA);` (`brand.css` already sets it) — and check it is
+≥ 3:1 against the background (`payment-brand-kit/references/contrast.md`).
+
 - **Keyboard (2.1.1)**: everything operable by keyboard. CRITICAL TRAP: hiding radio inputs
   with `display: none` or `visibility: hidden` removes them from the tab order. Use a
   visually-hidden pattern instead and style the parent on `:focus-within` /

@@ -117,7 +117,7 @@ This applies to every branch follow-up (1a–1h) as well, not only the numbered 
 1. **Round 1** — Question 1 (surface) alone, because its answer gates the branch follow-ups. Then
    the branch follow-ups for the chosen surface, in one further call per branch.
 2. **Round 2** — Questions 2–5: page type, frequency, form flow, starting point.
-3. **Round 3** — Questions 6–7: design reference, payer region.
+3. **Round 3** — Questions 6–7: brand & design reference (website URL → brand kit), payer region.
 4. **Round 4** — Question 8: payment methods (multi-select, options from the catalogue subset for
    the region chosen in Question 7).
 
@@ -332,10 +332,20 @@ sub-question 1h — do not ask it twice.) Options, adapted to the surface:
 > Verify the repo you point to is still current (branch, README, component names) before
 > copying from it — FinDock Payment Experiences is in pilot and the templates evolve.
 
-**Question 6 — Design reference** (header: `Design ref`)
-Ask if they have screenshots, mockups, or example pages to use as visual reference.
-- If yes: ask them to upload the image(s) before proceeding. Use the screenshots to inform layout, field order, colour choices, and copy.
-- If no: proceed with a clean, functional default layout; offer to match a specific style if they describe it.
+**Question 6 — Brand & design reference** (header: `Brand`)
+If a `brand-kit.json` already exists in the project, skip this question: say you'll use it (and
+that they can ask to refresh it). Otherwise ask how the page should be branded:
+- **Website URL** (recommended) — "What's your website (or brand / style-guide page)?" Then run
+  the **`payment-brand-kit`** skill: it reads logo, colours, fonts, button shape and tone of
+  voice from the site, has the user review them, and writes `brand-kit.json` + `brand.css`. If
+  that skill isn't installed, follow its steps from
+  `https://github.com/FinDockLabs/findock-labs-skills/tree/main/skills/payment-brand-kit`.
+- **Screenshots or mockups** — ask them to upload the image(s) before proceeding. Use them to
+  inform layout, field order and copy; still extract the colours and logo into a brand kit
+  (the `payment-brand-kit` skill accepts images as its source).
+- **Existing site theme** (Experience Cloud / Lightning Out only) — the page follows the LWR
+  site's Theme panel; nothing to extract.
+- **Clean default** — neutral kit from `payment-brand-kit/references/brand-kit-schema.md`.
 
 **Question 7 — Payer region** (header: `Region`)
 Ask which country or region the payers are in (or infer it from the page type/context and confirm).
@@ -420,7 +430,11 @@ See the "Using the FinDock Docs MCP" section below.
 
 ### Step 3 — Build the flow
 
-Follow the canonical payment flow (see below). Apply any design reference from the screenshots.
+Follow the canonical payment flow (see below). Apply the brand kit from Question 6 as described
+in `payment-brand-kit/references/apply-to-surfaces.md` for the chosen surface: style only through
+the `--brand-*` variables (standalone) or the Theme panel's `--dxp-*` hooks (Experience Cloud /
+Lightning Out), never hard-coded hex values in components, and write the copy in the kit's
+`voice`. With screenshots only, use them for layout and copy as well.
 
 ### Step 4 — Handle webhooks or polling
 

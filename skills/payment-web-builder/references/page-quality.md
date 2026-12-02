@@ -60,7 +60,9 @@ with an afterthought breakpoint.
    lifeline instead of abandoning.
 10. **Brand consistency** — the page must feel like it belongs to the organisation: logo
     placement, colours, typography, familiar language. Generic-looking payment pages read
-    as suspicious.
+    as suspicious. Take all of these from the brand kit (`brand-kit.json` / `brand.css`,
+    built by the `payment-brand-kit` skill from the organisation's website) rather than
+    guessing.
 
 ### Never do
 - **Clutter at the last step** — no upsells, exit popups, full navigation menus, or

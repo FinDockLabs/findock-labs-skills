@@ -10,6 +10,7 @@ OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI, Agentforce Vibes, and 60+ othe
 | Skill | Description |
 | --- | --- |
 | [`payment-web-builder`](skills/payment-web-builder) | Build payment pages, donation forms, checkout flows, and membership sign-ups on the FinDock Payment API — standalone, on-platform in Salesforce (Experience Cloud, Multi-Framework React, Lightning, Flow, Apex), or embedded in an existing website via Lightning Out 2.0. Also adjusts pages that already exist, including those installed from the `payment-experiences-templates` unlocked packages, without breaking package upgrades. |
+| [`payment-brand-kit`](skills/payment-brand-kit) | Build a brand kit for FinDock payment, donation and checkout pages from the customer's website URL — logo, colours, fonts, button shape and tone of voice — reviewed with the user, checked for WCAG contrast, and written as `brand-kit.json` + `brand.css`. Maps the kit to each surface (standalone CSS variables, Experience Cloud Theme panel `--dxp-*` hooks, Lightning Out, Multi-Framework React). `payment-web-builder` runs it during intake. No scripts: it uses the agent's own fetch, browser and vision tools. |
 | [`generate-payment-config`](skills/generate-payment-config) | Generate or reset `paymentMethodConfiguration.js` for an LWC project — from an empty template, a static example library (by processor/region or selected methods), or a live, connected Salesforce org. |
 | [`gm-ruleset-builder`](skills/gm-ruleset-builder) | Build, edit, explain or debug a FinDock **Guided Matching** ruleset (the JSON in `Guided_Matching_Setup__c.Rules__c`) by interviewing you about what should match to what. Covers `Transaction__c` (bank files: camt.053, MT940, CODA, BACS returns) and `Inbound_Report__c` (PSP notifications, PaymentIntents), emits unmanaged editable rules, and ships a validator that catches cyclic-dependency errors before the org does. |
 
@@ -41,8 +42,8 @@ Vibes does **not** auto-install third-party skills (it only auto-installs Salesf
 [`sf-skills`](https://github.com/forcedotcom/sf-skills)). Copy the skill folder in manually:
 
 ```bash
-cp -R skills/payment-web-builder .a4drules/skills/        # project-local
-# or: cp -R skills/payment-web-builder ~/.a4drules/skills/   # global
+cp -R skills/payment-web-builder skills/payment-brand-kit .a4drules/skills/        # project-local
+# or: cp -R skills/payment-web-builder skills/payment-brand-kit ~/.a4drules/skills/   # global
 ```
 
 Then verify it in the Skills panel.
@@ -105,12 +106,15 @@ org-aware skills.
 findock-payments-plugin/
 ├── skills/
 │   ├── payment-web-builder/        # canonical skill (SKILL.md + references/)
+│   ├── payment-brand-kit/          # canonical skill (SKILL.md + references/)
 │   ├── generate-payment-config/    # canonical skill (SKILL.md + references/)
 │   └── gm-ruleset-builder/         # canonical skill (SKILL.md + references/ + scripts/)
 ├── plugins/
 │   └── findock-payments/           # Claude Code plugin wrapper
 │       ├── .claude-plugin/plugin.json
-│       └── skills/payment-web-builder  → symlink to ../../../skills/payment-web-builder
+│       └── skills/
+│           ├── payment-web-builder  → symlink to ../../../skills/payment-web-builder
+│           └── payment-brand-kit    → symlink to ../../../skills/payment-brand-kit
 ├── .claude-plugin/marketplace.json # Claude Code marketplace manifest
 ├── package.json
 └── README.md                       # this file

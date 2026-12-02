@@ -13,6 +13,9 @@ Build these sections every time, top to bottom:
    (e.g. "← FinDock"). Distinct from the campaign header below it.
 2. **Organisation / campaign header** — the org logo + name lockup (e.g. a leaf mark +
    "FinDock for Gibbons"). This is the brand identity for the cause, sitting above the hero.
+   Use the brand kit's `logo.primary` (or `logo.onDark` on a dark band); never draw a
+   placeholder logo — if the kit has none, use the org name in the heading font and tell the
+   user.
 3. **Hero section** — a compelling headline (e.g. "Give Monthly. Create Change") plus
    supporting content: a short emotional subheadline/paragraph about the cause AND a relevant
    image or illustration. On a two-column layout the hero/imagery sits beside the form; on
