@@ -27,28 +27,6 @@ Turn your ideas for payment pages, checkout experiences and online payment journ
 
 Whether you're using FinDock's out-of-the-box payment experiences or building a custom solution using the Payment API, equip your AI agent with the knowledge to build payment experiences in Salesforce Experience Cloud, using Salesforce Multi-Framework, or on your own website.
 
-> **FinDock Labs skills** — source, updates, issues and the other FinDock skills: [github.com/FinDockLabs/findock-labs-skills](https://github.com/FinDockLabs/findock-labs-skills)
-
-## Install
-
-- **Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and other agents**, with the open
-  `skills` CLI:
-
-  ```bash
-  npx skills add FinDockLabs/findock-labs-skills --skill payment-web-builder
-  ```
-
-  Add `-g` to install for all projects, `--agent claude-code codex` to pick agents, or leave out
-  `--skill` to install every FinDock Labs skill.
-- **Claude Code plugin**, kept up to date through the marketplace (includes all FinDock Labs
-  skills): `/plugin marketplace add FinDockLabs/findock-labs-skills`, then
-  `/plugin install findock-payments@findock-labs`.
-- **Claude Desktop**: upload this skill's ZIP, or add the marketplace under Customize → Plugins →
-  Add marketplace with `FinDockLabs/findock-labs-skills`.
-- **Agentforce Vibes** (does not auto-install third-party skills): copy the `payment-web-builder/` folder into
-  `.a4drules/skills/` in your workspace, or `~/.a4drules/skills/` for all workspaces, and check
-  the Skills panel.
-
 ## Tool compatibility
 
 This is a single skill that adapts to where it runs (see "Division of labour" below). It
@@ -62,7 +40,6 @@ actually involves deploying or manipulating a Salesforce org, tell the user that
 tooling (e.g. the `sf` CLI, or the org-aware features of your host) is needed for that step and
 let them use it — do not try to reproduce it here. This skill's job is the FinDock contract and
 the front-end, not the Salesforce platform mechanics.
-
 
 # FinDock Payment Web Builder
 

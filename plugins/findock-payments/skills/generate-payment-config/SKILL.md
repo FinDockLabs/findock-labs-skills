@@ -26,28 +26,6 @@ Supporting the development of payment experiences, the Payment Configuration Gen
 
 By bringing FinDock-specific knowledge and guidance into your AI-assisted development workflow, the skill helps you spend less time working through technical configuration requirements and more time focusing on the payment experience you want to deliver.
 
-> **FinDock Labs skills** — source, updates, issues and the other FinDock skills: [github.com/FinDockLabs/findock-labs-skills](https://github.com/FinDockLabs/findock-labs-skills)
-
-## Install
-
-- **Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and other agents**, with the open
-  `skills` CLI:
-
-  ```bash
-  npx skills add FinDockLabs/findock-labs-skills --skill generate-payment-config
-  ```
-
-  Add `-g` to install for all projects, `--agent claude-code codex` to pick agents, or leave out
-  `--skill` to install every FinDock Labs skill.
-- **Claude Code plugin**, kept up to date through the marketplace (includes all FinDock Labs
-  skills): `/plugin marketplace add FinDockLabs/findock-labs-skills`, then
-  `/plugin install findock-payments@findock-labs`.
-- **Claude Desktop**: upload this skill's ZIP, or add the marketplace under Customize → Plugins →
-  Add marketplace with `FinDockLabs/findock-labs-skills`.
-- **Agentforce Vibes** (does not auto-install third-party skills): copy the `generate-payment-config/` folder into
-  `.a4drules/skills/` in your workspace, or `~/.a4drules/skills/` for all workspaces, and check
-  the Skills panel.
-
 Generates `force-app/main/default/lwc/paymentForm/paymentMethodConfiguration.js`.
 
 ## Compact args syntax

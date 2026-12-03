@@ -52,22 +52,6 @@ The plugin ships the FinDock docs MCP server (`findock-docs` → `https://docs.f
 in `.mcp.json`, so the skills can query the live docs without extra setup when installed as a
 Claude Code plugin.
 
-## Install
-
-**Claude Code (via the FinDock Labs marketplace)** — add the marketplace, then install:
-
-```
-/plugin marketplace add FinDockLabs/findock-labs-skills
-/plugin install findock-payments@findock-labs
-```
-
-Once installed, the skills appear as `findock-payments:payment-web-builder`,
-`findock-payments:generate-payment-config` and `findock-payments:gm-ruleset-builder`.
-
-**Other agents (Codex, Copilot, Cursor, …)** — install the skills cross-tool with the open
-`skills` CLI: `npx skills add FinDockLabs/findock-labs-skills`. See the [repository README](../../README.md) for
-options and the Agentforce Vibes path.
-
 ## Contents
 
 ```
