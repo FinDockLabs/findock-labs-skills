@@ -13,6 +13,12 @@ description: >
   paymentMethodConfiguration.js for a pro-code paymentForm, use generate-payment-config.
 ---
 
+# Payment Web Builder
+
+Turn your ideas for payment pages, checkout experiences and online payment journeys into working solutions with FinDock-specific guidance.
+
+Whether you're using FinDock's out-of-the-box payment experiences or building a custom solution using the Payment API, equip your AI agent with the knowledge to build payment experiences in Salesforce Experience Cloud, using Salesforce Multi-Framework, or on your own website.
+
 > **FinDock Labs skills** — source, updates, issues and the other FinDock skills: [github.com/FinDockLabs/findock-labs-skills](https://github.com/FinDockLabs/findock-labs-skills)
 
 ## Install

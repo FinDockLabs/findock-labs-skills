@@ -12,6 +12,12 @@ description: >
   methods". For building or adjusting the rest of a payment page, use payment-web-builder.
 ---
 
+# Payment Configuration Generator
+
+Supporting the development of payment experiences, the Payment Configuration Generator skill focuses specifically on generating FinDock payment method configurations for Lightning Web Component projects.
+
+By bringing FinDock-specific knowledge and guidance into your AI-assisted development workflow, the skill helps you spend less time working through technical configuration requirements and more time focusing on the payment experience you want to deliver.
+
 > **FinDock Labs skills** — source, updates, issues and the other FinDock skills: [github.com/FinDockLabs/findock-labs-skills](https://github.com/FinDockLabs/findock-labs-skills)
 
 ## Install

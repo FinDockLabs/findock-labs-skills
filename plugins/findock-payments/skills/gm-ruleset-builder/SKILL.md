@@ -13,6 +13,10 @@ description: >
   Manual Review feature.
 ---
 
+# Guided Matching Ruleset Builder
+
+Turn your payment matching requirements into matching rules with FinDock-specific guidance. Create, modify, understand and troubleshoot Guided Matching rulesets with the support of your AI agent.
+
 > **FinDock Labs skills** — source, updates, issues and the other FinDock skills: [github.com/FinDockLabs/findock-labs-skills](https://github.com/FinDockLabs/findock-labs-skills)
 
 ## Install
