@@ -71,7 +71,13 @@ The `findock-payments` plugin then appears in your plugin list.
 
 The skills ground their code in the live FinDock docs. Wiring up the FinDock docs MCP
 (`https://docs.findock.com/mcp`) gives the best results; without it the skills fall back to
-fetching `https://docs.findock.com` directly. Per-tool setup is in
+fetching `https://docs.findock.com` directly.
+
+**Claude Code plugin installs get it automatically.** The `findock-payments` plugin bundles the
+server as `findock-docs` in `plugins/findock-payments/.mcp.json`.
+
+The `npx skills` CLI and a manual copy into Agentforce Vibes install skills only, not MCP servers.
+For those, add the server yourself — per-tool setup is in
 [`plugins/findock-payments/skills/payment-web-builder/references/docs-access.md`](plugins/findock-payments/skills/payment-web-builder/references/docs-access.md).
 
 ## Recommended setup — Salesforce `sf-skills` (for Salesforce-native builds)
@@ -106,6 +112,7 @@ findock-labs-skills/
 ├── plugins/
 │   └── findock-payments/
 │       ├── .claude-plugin/plugin.json
+│       ├── .mcp.json                   # bundled findock-docs MCP server
 │       └── skills/
 │           ├── payment-web-builder/      # SKILL.md + references/
 │           ├── generate-payment-config/  # SKILL.md + references/

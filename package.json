@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Cross-tool Agent Skills for building payment pages, donation forms, and checkout flows on the FinDock Payment API. Works in Claude Code, Codex, Copilot, Cursor, Agentforce Vibes, and other SKILL.md-compatible agents.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "scripts": {
     "check-links": "node scripts/check-links.mjs",
     "check-skill-frontmatter": "node scripts/validate-skill-frontmatter.mjs"

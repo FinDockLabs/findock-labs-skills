@@ -46,6 +46,12 @@ and ships a validator that catches cyclic-dependency errors before the org does.
   and defers Salesforce scaffolding to the host. Does not bundle or depend on the `sf` CLI
   skill — it only points the user to Salesforce tooling when a task actually touches the org.
 
+## Bundled MCP server
+
+The plugin ships the FinDock docs MCP server (`findock-docs` → `https://docs.findock.com/mcp`),
+in `.mcp.json`, so the skills can query the live docs without extra setup when installed as a
+Claude Code plugin.
+
 ## Install
 
 **Claude Code (via the FinDock Labs marketplace)** — add the marketplace, then install:
@@ -68,6 +74,7 @@ options and the Agentforce Vibes path.
 findock-payments/
 ├── .claude-plugin/
 │   └── plugin.json
+├── .mcp.json                     bundled findock-docs MCP server
 ├── skills/
 │   ├── payment-web-builder/
 │   ├── generate-payment-config/
