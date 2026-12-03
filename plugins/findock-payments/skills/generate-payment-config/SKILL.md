@@ -12,6 +12,12 @@ description: >
   methods". For building or adjusting the rest of a payment page, use payment-web-builder.
 ---
 
+> **Building a payment page? Start with [Payment Web Builder](https://appexchange.salesforce.com/appxListingDetail?listingId=skill-isv-findock-payment-web-builder).**
+> This skill supports it: Payment Web Builder builds the payment experience and hands off to the
+> Payment Configuration Generator for the payment method configuration of a Lightning Web Component
+> payment form. Install both together with
+> `npx skills add FinDockLabs/findock-labs-skills --skill payment-web-builder generate-payment-config`.
+
 # About FinDock
 
 FinDock is the payment engine for Salesforce, powering Customer Payment Happiness.
