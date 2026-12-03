@@ -111,12 +111,13 @@ each one to the nearest component:
 | --- | --- |
 | A0, B0 header | Dashboard title and description: name the pack and say that it runs as the viewer. Filters are dashboard filters where the report types allow them |
 | A1, B1 finding | Not possible: a dashboard has no text component that updates. Leave it out and say so in the handover |
-| B2 this month | Three metric tiles: due this month, due in the next 14 days, past due |
-| B3, A2 cards | Metric tiles, one report each. No change against the previous period and no sparkline: say so in the footer instead of faking it |
+| B2 this month | Three metric tiles: due this month, collected this month (collected installments due this month, by count, so the two read as "5 of 67"), past due. Count by due date: Last Paid Date is often empty |
+| B3 cards | Seven small line charts, one report each grouped by due month over the last 12 months: first row collected payments (count), net success rate, collected amount, unsuccessful (3 of 12 columns each); second row recovered by retry, refunds, payments due (4 columns each), 5 rows high. This is the nearest Salesforce gets to a sparkline: no headline number and no change against the previous period, so the footer says the latest months can still change. Replace a card with no report type (Active recurring donors on NPC) with Payments due, all statuses |
+| A2 cards | Metric tiles, one report each. No change against the previous period and no sparkline: say so in the footer instead of faking it |
 | B4 success by month | Line chart (8 of 12 columns) with a table of the same report next to it (4 columns) |
-| B6 open by age | Six metric tiles, one small report per bucket |
+| B6 open by age | One column chart, full width: amount open by a numeric bucket field on a formula field for days past due (`TODAY() - cpm__Due_Date__c`, blanks as blank). Buckets: not yet due (0 or less), 1 to 30, 31 to 60, 61 to 90, 91 to 180, over 180. Installments without a due date show as their own bar, never as not yet due. The field and a permission set that grants read on it are part of the preview; the chart is empty for anyone without the permission set |
 | B5 reasons | Bar chart by reason code. Plain-language categories need a formula field or bucket field: offer it in the preview |
-| B9 follow up | Metric tiles next to the reasons chart |
+| B9 follow up | Leave out on the Salesforce dashboard: single counts next to the reasons chart add little. The reasons chart takes the full width. Mention the follow-up counts in the handover or in Mode 3 |
 | B7 methods | Table, full width |
 | B8 recurring | Only when the recurring object has a report type (not NPC gift commitments) |
 | A3 needs action | Metric tile per area, then one table per area with at most two groupings: status and year created, or status and the split the design shows (processor, direction) |
@@ -128,6 +129,8 @@ Metric, gauge and table components need indicator colors: use one neutral color 
 bands, so no tile reads as a target.
 
 Lessons from the Labs repos and from deploying the examples:
+
+- **A new field needs field-level security before a report can use it.** A deployed formula field is invisible to everyone, admins included, until a permission set or profile grants read. Reports that group on it then return NO_DATA without an error. Deploy a permission set with the field, ask before assigning it, and check the component after the refresh.
 
 - **Use the standard report types for FinDock objects** (`CustomEntity$cpm__Installment__c`,
   `CustomEntity$cpm__Mandate__c@cpm__Mandate__c.cpm__Mandate_Schedule__c` for a lookup,
