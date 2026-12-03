@@ -13,21 +13,35 @@ description: >
   paymentMethodConfiguration.js for a pro-code paymentForm, use generate-payment-config.
 ---
 
-## Tool compatibility & install
+## Install
+
+Part of [FinDock Labs skills](https://github.com/FinDockLabs/findock-labs-skills).
+
+- **Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and other agents**, with the open
+  `skills` CLI:
+
+  ```bash
+  npx skills add FinDockLabs/findock-labs-skills --skill payment-web-builder
+  ```
+
+  Add `-g` to install for all projects, `--agent claude-code codex` to pick agents, or leave out
+  `--skill` to install every FinDock Labs skill.
+- **Claude Code plugin**, kept up to date through the marketplace (includes all FinDock Labs
+  skills): `/plugin marketplace add FinDockLabs/findock-labs-skills`, then
+  `/plugin install findock-payments@findock-labs`.
+- **Claude Desktop**: upload this skill's ZIP, or add the marketplace under Customize → Plugins →
+  Add marketplace with `FinDockLabs/findock-labs-skills`.
+- **Agentforce Vibes** (does not auto-install third-party skills): copy the `payment-web-builder/` folder into
+  `.a4drules/skills/` in your workspace, or `~/.a4drules/skills/` for all workspaces, and check
+  the Skills panel.
+
+## Tool compatibility
 
 This is a single skill that adapts to where it runs (see "Division of labour" below). It
 follows the open Agent Skills spec (agentskills.io) — the same `SKILL.md` + `references/`
 structure consumed by Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI,
 **Salesforce Agentforce Vibes**, and 60+ other agents, all with the same progressive loading
 (body on trigger, `references/` only when referenced).
-
-- **Most agents (Claude Code, Codex, Copilot, Cursor, …)**: install with the open `skills` CLI —
-  `npx skills add <owner>/<repo>` — which auto-detects your installed agents and links the skill
-  into each. See the repo README for global (`-g`) and per-agent (`--agent`) options.
-- **Agentforce Vibes**: Vibes does **not** auto-install third-party skills (only Salesforce's own
-  `sf-skills`). Place the `payment-web-builder/` directory (name must match the `name` field) into
-  `.a4drules/skills/` in your workspace, or `~/.a4drules/skills/` for global, and verify in the
-  Skills panel.
 
 This skill does not bundle or depend on any Salesforce CLI / `sf` tooling skill. When a task
 actually involves deploying or manipulating a Salesforce org, tell the user that Salesforce

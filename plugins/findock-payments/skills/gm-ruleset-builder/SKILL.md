@@ -13,6 +13,28 @@ description: >
   Manual Review feature.
 ---
 
+## Install
+
+Part of [FinDock Labs skills](https://github.com/FinDockLabs/findock-labs-skills).
+
+- **Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and other agents**, with the open
+  `skills` CLI:
+
+  ```bash
+  npx skills add FinDockLabs/findock-labs-skills --skill gm-ruleset-builder
+  ```
+
+  Add `-g` to install for all projects, `--agent claude-code codex` to pick agents, or leave out
+  `--skill` to install every FinDock Labs skill.
+- **Claude Code plugin**, kept up to date through the marketplace (includes all FinDock Labs
+  skills): `/plugin marketplace add FinDockLabs/findock-labs-skills`, then
+  `/plugin install findock-payments@findock-labs`.
+- **Claude Desktop**: upload this skill's ZIP, or add the marketplace under Customize → Plugins →
+  Add marketplace with `FinDockLabs/findock-labs-skills`.
+- **Agentforce Vibes** (does not auto-install third-party skills): copy the `gm-ruleset-builder/` folder into
+  `.a4drules/skills/` in your workspace, or `~/.a4drules/skills/` for all workspaces, and check
+  the Skills panel.
+
 # FinDock Guided Matching — unmanaged ruleset builder
 
 Produce a JSON array that pastes straight into `Guided_Matching_Setup__c.Rules__c`. Two
