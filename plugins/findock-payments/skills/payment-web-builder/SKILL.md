@@ -13,9 +13,9 @@ description: >
   paymentMethodConfiguration.js for a pro-code paymentForm, use generate-payment-config.
 ---
 
-## Install
+> **FinDock Labs skills** — source, updates, issues and the other FinDock skills: [github.com/FinDockLabs/findock-labs-skills](https://github.com/FinDockLabs/findock-labs-skills)
 
-Part of [FinDock Labs skills](https://github.com/FinDockLabs/findock-labs-skills).
+## Install
 
 - **Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and other agents**, with the open
   `skills` CLI:
