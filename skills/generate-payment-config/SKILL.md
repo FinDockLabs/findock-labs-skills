@@ -1,21 +1,15 @@
 ---
 name: generate-payment-config
 description: >
-  Generate or reset paymentMethodConfiguration.js for this LWC project.
-  Four modes: (1) empty template for pre-org planning/specs, (2) full list of
-  all methods for a given processor or region using a static example library,
-  (3) selective — only the methods the user names, from the same static
-  library, (4) generate from a live, connected org via
-  `npm run generate:config -- --org <alias>` — real processors, methods, and
-  parameters, optionally narrowed to specific methods after generation.
-  Trigger phrases: "generate payment config", "create paymentMethodConfiguration",
-  "payment config template", "payment config for Stripe", "payment config for Netherlands",
-  "fill payment methods", "empty payment config", "no org yet", "from my org",
-  "from the org", "real parameters", "live data", "org alias", "generate:config".
-  Also the tool payment-web-builder's adjust mode hands off to when an EXISTING pro-code
-  paymentForm (FinDock Labs lwc-procode template) needs its methods changed: "add iDEAL to
-  the payment form", "remove PayPal from paymentForm", "regenerate the payment config",
-  "update paymentMethodConfiguration.js from the org", "set the target on all methods".
+  Generate or reset paymentMethodConfiguration.js for a FinDock LWC payment form (the FinDock
+  Labs lwc-procode paymentForm template). Four modes: an empty template for planning before an
+  org exists, all methods for a processor or region, only the methods the user names, or the real
+  processors, methods and parameters from a connected Salesforce org. Use when someone wants to
+  create, fill or change the payment methods in that file, including when payment-web-builder hands
+  off an existing paymentForm whose methods need changing. Triggers: "generate payment config",
+  "payment config for Stripe", "empty payment config, no org yet", "generate the config from my
+  org", "add iDEAL to the payment form", "remove PayPal from paymentForm", "set the target on all
+  methods". For building or adjusting the rest of a payment page, use payment-web-builder.
 ---
 
 Generates `force-app/main/default/lwc/paymentForm/paymentMethodConfiguration.js`.
