@@ -12,6 +12,14 @@ description: >
   methods". For building or adjusting the rest of a payment page, use payment-web-builder.
 ---
 
+# About FinDock
+
+FinDock is the payment engine for Salesforce, powering Customer Payment Happiness.
+
+Built natively on Salesforce, FinDock brings payment operations directly into Salesforce – giving donors, members, and supporters a smooth way to pay, and giving operations teams predictable revenue with less manual work.
+
+FinDock believes payment data is customer data, and it should live at the heart of your CRM. Every payment has two sides: the customer experience and the operations behind it. Most tools solve one. FinDock solves both – keeping payment data inside Salesforce, through a balance of excellent donor experience and efficient operations.
+
 # Payment Configuration Generator
 
 Supporting the development of payment experiences, the Payment Configuration Generator skill focuses specifically on generating FinDock payment method configurations for Lightning Web Component projects.
