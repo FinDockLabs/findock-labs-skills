@@ -9,9 +9,9 @@ OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI, Agentforce Vibes, and 60+ othe
 
 | Skill | Description |
 | --- | --- |
-| [`payment-web-builder`](skills/payment-web-builder) | Build payment pages, donation forms, checkout flows, and membership sign-ups on the FinDock Payment API — standalone, on-platform in Salesforce (Experience Cloud, Multi-Framework React, Lightning, Flow, Apex), or embedded in an existing website via Lightning Out 2.0. Also adjusts pages that already exist, including those installed from the `payment-experiences-templates` unlocked packages, without breaking package upgrades. |
-| [`generate-payment-config`](skills/generate-payment-config) | Generate or reset `paymentMethodConfiguration.js` for an LWC project — from an empty template, a static example library (by processor/region or selected methods), or a live, connected Salesforce org. |
-| [`gm-ruleset-builder`](skills/gm-ruleset-builder) | Build, edit, explain or debug a FinDock **Guided Matching** ruleset (the JSON in `Guided_Matching_Setup__c.Rules__c`) by interviewing you about what should match to what. Covers `Transaction__c` (bank files: camt.053, MT940, CODA, BACS returns) and `Inbound_Report__c` (PSP notifications, PaymentIntents), emits unmanaged editable rules, and ships a validator that catches cyclic-dependency errors before the org does. |
+| [`payment-web-builder`](plugins/findock-payments/skills/payment-web-builder) | Build payment pages, donation forms, checkout flows, and membership sign-ups on the FinDock Payment API — standalone, on-platform in Salesforce (Experience Cloud, Multi-Framework React, Lightning, Flow, Apex), or embedded in an existing website via Lightning Out 2.0. Also adjusts pages that already exist, including those installed from the `payment-experiences-templates` unlocked packages, without breaking package upgrades. |
+| [`generate-payment-config`](plugins/findock-payments/skills/generate-payment-config) | Generate or reset `paymentMethodConfiguration.js` for an LWC project — from an empty template, a static example library (by processor/region or selected methods), or a live, connected Salesforce org. |
+| [`gm-ruleset-builder`](plugins/findock-payments/skills/gm-ruleset-builder) | Build, edit, explain or debug a FinDock **Guided Matching** ruleset (the JSON in `Guided_Matching_Setup__c.Rules__c`) by interviewing you about what should match to what. Covers `Transaction__c` (bank files: camt.053, MT940, CODA, BACS returns) and `Inbound_Report__c` (PSP notifications, PaymentIntents), emits unmanaged editable rules, and ships a validator that catches cyclic-dependency errors before the org does. |
 
 ## Examples
 
@@ -41,8 +41,8 @@ Vibes does **not** auto-install third-party skills (it only auto-installs Salesf
 [`sf-skills`](https://github.com/forcedotcom/sf-skills)). Copy the skill folder in manually:
 
 ```bash
-cp -R skills/payment-web-builder .a4drules/skills/        # project-local
-# or: cp -R skills/payment-web-builder ~/.a4drules/skills/   # global
+cp -R plugins/findock-payments/skills/payment-web-builder .a4drules/skills/        # project-local
+# or: cp -R plugins/findock-payments/skills/payment-web-builder ~/.a4drules/skills/   # global
 ```
 
 Then verify it in the Skills panel.
@@ -72,7 +72,7 @@ The `findock-payments` plugin then appears in your plugin list.
 The skills ground their code in the live FinDock docs. Wiring up the FinDock docs MCP
 (`https://docs.findock.com/mcp`) gives the best results; without it the skills fall back to
 fetching `https://docs.findock.com` directly. Per-tool setup is in
-[`skills/payment-web-builder/references/docs-access.md`](skills/payment-web-builder/references/docs-access.md).
+[`plugins/findock-payments/skills/payment-web-builder/references/docs-access.md`](plugins/findock-payments/skills/payment-web-builder/references/docs-access.md).
 
 ## Recommended setup — Salesforce `sf-skills` (for Salesforce-native builds)
 
@@ -102,29 +102,43 @@ org-aware skills.
 ## Layout
 
 ```
-findock-payments-plugin/
-├── skills/
-│   ├── payment-web-builder/        # canonical skill (SKILL.md + references/)
-│   ├── generate-payment-config/    # canonical skill (SKILL.md + references/)
-│   └── gm-ruleset-builder/         # canonical skill (SKILL.md + references/ + scripts/)
+findock-labs-skills/
 ├── plugins/
-│   └── findock-payments/           # Claude Code plugin wrapper
+│   └── findock-payments/
 │       ├── .claude-plugin/plugin.json
-│       └── skills/payment-web-builder  → symlink to ../../../skills/payment-web-builder
+│       └── skills/
+│           ├── payment-web-builder/      # SKILL.md + references/
+│           ├── generate-payment-config/  # SKILL.md + references/
+│           └── gm-ruleset-builder/       # SKILL.md + references/ + scripts/
+├── scripts/                        # CI validation (see below)
+├── .github/workflows/validate.yml
 ├── .claude-plugin/marketplace.json # Claude Code marketplace manifest
 ├── package.json
 └── README.md                       # this file
 ```
 
-The skill lives once under `skills/`; the plugin wrapper points at it via a symlink so the Claude
-Code marketplace install keeps working off the same source.
+Each skill lives once, inside the plugin that ships it. The Claude Code marketplace install and
+the cross-tool `npx skills` install both read it from there. Skills are real folders, not
+symlinks: an installed Claude Code plugin does not follow symlinks that point outside the plugin.
 
 ## Adding a skill
 
-1. Create `skills/<skill-name>/SKILL.md` (required `name` + `description` frontmatter) plus any
-   `references/`, `scripts/`, or `assets/`.
-2. To also expose it through the Claude Code marketplace, add a symlink under the plugin's
-   `skills/` directory and (if it's a new plugin) an entry in `.claude-plugin/marketplace.json`.
+1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md` (required `name` + `description`
+   frontmatter) plus any `references/`, `scripts/`, or `assets/`.
+2. If it's a new plugin, add `plugins/<plugin>/.claude-plugin/plugin.json` and an entry in
+   `.claude-plugin/marketplace.json`.
+3. Run the checks below before opening a PR.
+
+## Validation
+
+Every pull request and push to `main` runs [`.github/workflows/validate.yml`](.github/workflows/validate.yml):
+
+| Check | What it catches | Run locally |
+| --- | --- | --- |
+| SKILL.md frontmatter | `name` rules, `description` over 1,024 characters or containing XML tags (Claude's zip upload rejects these) | `npm run check-skill-frontmatter` |
+| Relative links | Markdown links and `./…md` references that don't resolve | `npm run check-links` |
+| Cross-tool spec | Agent Skills spec issues (`gh skill publish --dry-run`) and discoverability (`npx skills add . --list`) | same commands |
+| Plugin manifests | `claude plugin validate --strict` on the marketplace and each plugin, and plugin/marketplace version sync | same commands |
 
 ## License
 

@@ -1,7 +1,8 @@
 # findock-payments
 
-A Claude Code plugin that provides two skills for building on the **FinDock Payment API**:
-**payment-web-builder** and **generate-payment-config**.
+A Claude Code plugin that provides three skills for working with FinDock payments:
+**payment-web-builder** and **generate-payment-config** for building on the **FinDock Payment
+API**, and **gm-ruleset-builder** for reconciling incoming payment data with Guided Matching.
 
 Part of the [FinDock Labs marketplace](../../README.md). It is independent of any
 organisation-specific plugin and can be installed anywhere.
@@ -33,6 +34,10 @@ in an existing website via Lightning Out 2.0.
 project, in four modes: an empty template, a full or selective list of methods from a static
 example library (by processor or region), or generation from a live, connected Salesforce org.
 
+**gm-ruleset-builder** — builds, edits, explains or debugs a FinDock Guided Matching ruleset (the
+JSON in `Guided_Matching_Setup__c.Rules__c`) by interviewing you about what should match to what,
+and ships a validator that catches cyclic-dependency errors before the org does.
+
 ## Adapts to the host
 
 - **Standalone / no Salesforce host**: carries the full stack (REST patterns, OAuth proxy,
@@ -50,8 +55,8 @@ example library (by processor or region), or generation from a live, connected S
 /plugin install findock-payments@findock-labs
 ```
 
-Once installed, the skills appear as `findock-payments:payment-web-builder` and
-`findock-payments:generate-payment-config`.
+Once installed, the skills appear as `findock-payments:payment-web-builder`,
+`findock-payments:generate-payment-config` and `findock-payments:gm-ruleset-builder`.
 
 **Other agents (Codex, Copilot, Cursor, …)** — install the skills cross-tool with the open
 `skills` CLI: `npx skills add FinDockLabs/findock-labs-skills`. See the [repository README](../../README.md) for
@@ -64,10 +69,11 @@ findock-payments/
 ├── .claude-plugin/
 │   └── plugin.json
 ├── skills/
-│   ├── payment-web-builder       → symlink to ../../skills/payment-web-builder (canonical skill)
-│   └── generate-payment-config   → symlink to ../../skills/generate-payment-config (canonical skill)
+│   ├── payment-web-builder/
+│   ├── generate-payment-config/
+│   └── gm-ruleset-builder/
 └── README.md
 ```
 
-The skills themselves live at the repo root under `skills/`; this plugin links to them so the
-Claude Code marketplace install and the cross-tool `npx skills` install share one source.
+The skills live here, in the plugin, so the Claude Code marketplace install and the cross-tool
+`npx skills` install share one source.
