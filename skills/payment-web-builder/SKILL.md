@@ -432,8 +432,9 @@ See the "Using the FinDock Docs MCP" section below.
 
 Follow the canonical payment flow (see below). Apply the brand kit from Question 6 as described
 in `payment-brand-kit/references/apply-to-surfaces.md` for the chosen surface: style only through
-the `--brand-*` variables (standalone) or the Theme panel's `--dxp-*` hooks (Experience Cloud /
-Lightning Out), never hard-coded hex values in components, and write the copy in the kit's
+the `--brand-*` variables (standalone) or the `--dxp-*` hooks (Experience Cloud: the Theme panel,
+plus Head Markup for the template sites' accent and font, and for Lightning Out embeds). Never
+hard-code hex values in components, never link a font CDN, and write the copy in the kit's
 `voice`. With screenshots only, use them for layout and copy as well.
 
 ### Step 4 — Handle webhooks or polling

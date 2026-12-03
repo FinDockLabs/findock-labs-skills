@@ -1,7 +1,9 @@
 # Contrast checks for the brand kit
 
 Payment pages must meet WCAG 2.2 AA (see `payment-web-builder/references/accessibility.md`),
-even when the customer's website doesn't. Work the numbers out yourself — no script needed.
+even when the customer's website doesn't. Work the numbers out yourself — no script needed — but
+hand arithmetic is easy to get wrong, so follow *Checking your numbers* below for every pair that
+fails or is close.
 
 ## The formula
 
@@ -28,6 +30,24 @@ Reference points: white L = 1, black L = 0; `#767676` on white = 4.54:1; `#94949
 | `focus` on `background` and on `primary` | 3:1 | Focus ring around fields and the pay button |
 | `error` on `background` | 4.5:1 | Error messages |
 | `primaryContrast` on `primaryHover` | 4.5:1 | Hover state label |
+
+## Checking your numbers
+
+A wrong ratio means an inaccessible pay button, so don't trust a single pass of the arithmetic:
+1. **Write out the working** for each pair: the channel values, each linearised channel, `L` for
+   both colours and the ratio, to at least three decimals. Don't jump straight to a ratio.
+2. **Borderline pairs** are those within 0.5 of their minimum (4.0–5.0 for 4.5:1, 2.5–3.5 for
+   3:1), plus every pair that fails, and every colour you adjusted. **Compute each borderline pair
+   a second time from scratch**, without looking at the first result. If the two results differ
+   by more than 0.05, do it a third time, find the slip, and keep the corrected value.
+3. **Sanity-check against the reference points** above. A colour with `L` above ≈ 0.18
+   (`#767676`'s) can't reach 4.5:1 with white text, and one with `L` above ≈ 0.30 (`#949494`'s)
+   can't reach 3:1 on white. A result that contradicts this is a slip.
+4. **Keep a margin.** When you adjust a colour, aim for at least 4.6:1 (text) or 3.1:1
+   (non-text), so rounding can't tip it below the line.
+5. **Show the borderline pairs in the review** with both results, and suggest the user confirm
+   them in the browser's dev tools (the colour picker shows the contrast ratio) or with WebAIM's
+   contrast checker.
 
 ## Fixing a failing pair
 

@@ -963,8 +963,10 @@ the wrapper or host page can fix, and it applies to Flow pages on Experience Clo
   container, set **`flow-class`** so the stylesheet applies inside the embed: `donation-flow` for
   `canopyStyles`, `checkout-flow` (Checkout Flow) or `payment-link-flow` (Payment Link Flow) for
   `checkoutStyles`. Both stylesheets can be loaded on one Lightning Out site; the class picks one.
-  The embedded Flow then looks like it does on the template site and follows the Lightning Out
-  site's Theme panel through the `--dxp-*` hooks. Don't copy the CSS into the wrapper LWC or a project static resource unless
+  The embedded Flow then looks like it does on the template site. It does **not** follow the
+  Lightning Out site's Theme panel: the stylesheet sets its own `--dxp-*` values on the
+  `flow-class` element. To rebrand it, override those in the Lightning Out site's Head Markup
+  (`payment-brand-kit/references/apply-to-surfaces.md` → *Lightning Out 2.0 embeds*). Don't copy the CSS into the wrapper LWC or a project static resource unless
   you need to change it.
 - SLDS styling hooks set on the host page reach **some** elements inside the embed (standard
   `lightning-*` inputs, titles) but not everything (e.g. the amount/frequency controls). For

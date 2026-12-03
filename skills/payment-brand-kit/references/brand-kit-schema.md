@@ -25,7 +25,7 @@ replacing `brand.css` (or the Theme panel values, on Experience Cloud).
     "provenance": "inline <svg> in header", "confidence": 0.95
   },
   "color": {
-    "primary":         { "value": "#0B6B3A", "provenance": "Donate button background", "confidence": 0.9 },
+    "primary":         { "value": "#0B6B3A", "name": "Forest", "provenance": "Donate button background", "confidence": 0.9 },
     "primaryContrast": { "value": "#FFFFFF", "provenance": "Donate button text", "confidence": 0.9 },
     "primaryHover":    { "value": "#095A31", "provenance": "derived: primary 8% darker", "confidence": 0.6 },
     "secondary":       { "value": "#14213D", "provenance": "footer background", "confidence": 0.7 },
@@ -41,10 +41,11 @@ replacing `brand.css` (or the Theme panel values, on Experience Cloud).
     "scheme": "light"
   },
   "typography": {
-    "heading": { "family": "Poppins", "weight": 600, "source": "google", "substitutedFor": null,
+    "heading": { "family": "Poppins", "weight": 600, "source": "self-hosted", "substitutedFor": null,
+                 "files": ["brand-assets/fonts/poppins-600.woff2"], "licence": "OFL",
                  "fallback": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
-    "body":    { "family": "Inter", "weight": 400, "source": "google", "substitutedFor": null,
-                 "fallback": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
+    "body":    { "family": null, "weight": 400, "source": "system", "substitutedFor": null,
+                 "fallback": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" },
     "baseSize": "16px",
     "headingTransform": "none"
   },
@@ -74,8 +75,11 @@ replacing `brand.css` (or the Theme panel values, on Experience Cloud).
 
 Rules:
 - `confidence` < 0.7 = guessed or derived; show those in the review.
+- `color.<role>.name` is optional: the brand guide's own name for the colour ("Forest"), shown on the brand sheet.
 - Hex in uppercase `#RRGGBB`. No transparency in brand roles.
-- `typography.*.source` is `google`, `self-hosted`, `system` or `substituted`.
+- `typography.*.source` is `system` (default), `self-hosted` or `substituted`. Never a font CDN —
+  see *Fonts: self-hosted only* below. `self-hosted` and `substituted` need `files` (the `woff2`
+  files in `brand-assets/fonts/`) and `licence`; until the files are there, use `system`.
 - Max two font families. If heading and body are the same family, set both.
 - Missing logo: `"logo": null` — never a generated placeholder.
 
@@ -91,6 +95,13 @@ Generate it from the JSON. Components use only these variables (plus their own f
 
 ```css
 /* Generated from brand-kit.json (payment-brand-kit). Edit the JSON and regenerate, or edit here. */
+/* Self-hosted fonts only (see "Fonts: self-hosted only"); omit when every family is "system". */
+@font-face {
+  font-family: 'Poppins';
+  src: url('brand-assets/fonts/poppins-600.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+
 :root {
   --brand-color-primary: #0B6B3A;
   --brand-color-primary-contrast: #FFFFFF;
@@ -107,7 +118,7 @@ Generate it from the JSON. Components use only these variables (plus their own f
   --brand-color-success: #1E7B34;
 
   --brand-font-heading: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --brand-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --brand-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --brand-font-weight-heading: 600;
   --brand-font-size-base: 16px;
 
@@ -125,13 +136,35 @@ Generate it from the JSON. Components use only these variables (plus their own f
 }
 ```
 
-Load Google Fonts with one `<link>` and `display=swap`, only the weights used:
+## Fonts: self-hosted only
 
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
-```
+**Never link `fonts.googleapis.com` / `fonts.gstatic.com`** (or any other font CDN) from a payment
+page, and never add them to CSP Trusted Sites. Loading a font from Google sends every payer's IP
+address to Google without consent, which isn't GDPR-compliant.
+
+- **Default: the system stack** (`system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+  Arial, sans-serif`). Nothing is downloaded. The FinDock site templates use it too.
+- **Brand font**: only as `woff2` files served from the page's own origin, in
+  `brand-assets/fonts/`, with an `@font-face` rule at the top of `brand.css`:
+
+  ```css
+  @font-face {
+    font-family: 'Poppins';
+    src: url('brand-assets/fonts/poppins-600.woff2') format('woff2');
+    font-weight: 600; font-style: normal; font-display: swap;
+  }
+  ```
+  One file per weight used, and at most two families.
+- **Where the files come from**:
+  - The customer's own font files, used only if they give them to you **and** confirm the
+    licence allows web use (`source: "self-hosted"`).
+  - An open-licence (OFL) font. Either it is the brand font itself, or it is the closest OFL match
+    to a licensed font (`source: "substituted"`, `substitutedFor` set). The user adds its `woff2`
+    files the same way as the logo files (`SKILL.md` → *Logo and asset files*), or in a JS project
+    installs the `@fontsource/<family>` package, which bundles the files with the app.
+  - Neither: use the system stack and say so in the review.
+- **Salesforce**: upload the `woff2` files as a static resource. On Salesforce they are then
+  same-origin, so no CSP Trusted Site is needed (`apply-to-surfaces.md`).
 
 ## Optional: W3C design tokens export
 
