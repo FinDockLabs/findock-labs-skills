@@ -11,7 +11,10 @@ The FinDock docs are served over MCP at:
 https://docs.findock.com/mcp
 ```
 
-Wire it into your agent once, then the skill can query it directly. Configure it per tool:
+If this skill was installed as the `findock-payments` plugin (Claude Code, Codex, Copilot,
+VS Code, Cursor) or alongside the Gemini CLI extension, the server is already bundled as
+`findock-docs` — nothing to configure. Otherwise (e.g. installed via `npx skills` or copied in
+by hand), wire it into your agent once, then the skill can query it directly. Configure it per tool:
 
 ### Claude Code
 ```bash

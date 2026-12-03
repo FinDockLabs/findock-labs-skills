@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "findock-docs": {
+      "type": "http",
+      "url": "https://docs.findock.com/mcp"
+    }
+  }
+}

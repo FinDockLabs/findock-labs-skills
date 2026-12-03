@@ -1,0 +1,12 @@
+{
+  "name": "findock-labs",
+  "interface": { "displayName": "FinDock Labs" },
+  "plugins": [
+    {
+      "name": "findock-payments",
+      "source": { "source": "local", "path": "./plugins/findock-payments" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

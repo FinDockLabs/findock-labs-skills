@@ -1,0 +1,10 @@
+{
+  "name": "findock-labs-skills",
+  "version": "0.9.0",
+  "description": "FinDock docs MCP server (https://docs.findock.com/mcp) for the FinDock Labs skills. Install the skills themselves with `npx skills add FinDockLabs/findock-labs-skills`.",
+  "mcpServers": {
+    "findock-docs": {
+      "httpUrl": "https://docs.findock.com/mcp"
+    }
+  }
+}
