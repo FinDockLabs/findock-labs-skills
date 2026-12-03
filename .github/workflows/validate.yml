@@ -1,0 +1,68 @@
+name: Validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # --- Generic / cross-tool jobs (no Claude-specific tooling) — run first, in parallel ---
+
+  skill-frontmatter:
+    name: SKILL.md frontmatter validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node scripts/validate-skill-frontmatter.mjs
+
+  content-links:
+    name: Relative link check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node scripts/check-links.mjs
+
+  cross-tool-skills:
+    name: Cross-tool skill validation (agentskills.io spec)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate against the open Agent Skills spec (gh CLI)
+        run: gh skill publish --dry-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Discoverability smoke test (vercel-labs/skills CLI)
+        run: npx -y skills@latest add . --list
+
+  # --- Claude-Code-specific job — runs only after all generic jobs above succeed ---
+
+  manifests:
+    name: Manifest validation (official Claude Code CLI)
+    needs: [skill-frontmatter, content-links, cross-tool-skills]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Validate marketplace + plugin manifests
+        run: |
+          claude plugin validate --strict .claude-plugin/marketplace.json
+          for f in plugins/*/.claude-plugin/plugin.json; do
+            echo "::group::$f"
+            claude plugin validate --strict "$f"
+            echo "::endgroup::"
+          done
+      - name: Check plugin/marketplace version sync
+        run: |
+          for d in plugins/*/; do
+            echo "::group::$d"
+            claude plugin tag --dry-run "$d"
+            echo "::endgroup::"
+          done
