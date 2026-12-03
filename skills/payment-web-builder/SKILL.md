@@ -1,27 +1,16 @@
 ---
 name: payment-web-builder
 description: >
-  Build payment pages, donation forms, checkout flows, and membership sign-ups on the FinDock
-  Payment API — standalone (hosted anywhere), on-platform in Salesforce (Experience Cloud,
-  Multi-Framework React, Lightning, Flow, Apex), or the Salesforce Flow/LWC payment experience
-  embedded in an existing website via Lightning Out 2.0. Use whenever someone wants a payment page,
-  donation form, checkout flow, or any UI that connects to FinDock. Trigger phrases: "build a
-  payment form", "create a donation page", "payment page for FinDock", "checkout flow",
-  "payment website", "integrate FinDock", "FinDock Payment API", "cpm.API_PaymentIntent_V2",
-  "FinDock LWC/Flow/Apex payment", "payment form in Salesforce", "Multi-Framework payment",
-  "React app on Salesforce", "UI bundle payment form",
-  "Experience Cloud donation page", "Lightning Out", "embed the Flow in our website", "put the
-  Salesforce payment form on WordPress". Also use it to ADJUST a payment page that already exists —
-  especially one installed from the FinDock Labs payment-experiences-templates unlocked packages:
-  "change the donation page", "add iDEAL to our payment form", "change the suggested amounts",
-  "modify the Donation_Flow / Checkout_Flow template", "after installing the FinDock templates",
-  "update the payment page from the package", "our template Flow", "edit paymentForm /
-  paymentMethodConfiguration.js", "the thank-you page URL on the Pay Button", "move our donation
-  form to our own website". Supplies FinDock-specific knowledge (method catalogue,
-  PaymentIntent contract, on-platform Apex entry points, enum/parameter rendering, UX rules)
-  and adapts: carries the full standalone stack (proxy, auth, credentials) with no Salesforce
-  host, and defers Salesforce scaffolding to the host (Vibes, Claude Code, Codex, Copilot,
-  Cursor, …) when present.
+  Build payment pages, donation forms, checkout flows and membership sign-ups on the FinDock
+  Payment API, standalone (hosted anywhere) or on Salesforce: Experience Cloud, Multi-Framework
+  React, LWC, Flow, Apex, or embedded in an existing website via Lightning Out 2.0. Use whenever
+  someone wants a payment page or any UI that takes payments through FinDock, even if they don't
+  mention the Payment API. Also use it to adjust a payment page that already exists, especially one
+  installed from the FinDock Labs payment-experiences-templates packages. Triggers: "build a
+  donation page with FinDock", "checkout flow on FinDock", "cpm.API_PaymentIntent_V2", "Experience
+  Cloud donation page", "embed the payment Flow in our website", "add iDEAL to our payment form",
+  "change the suggested amounts on the Donation_Flow template". To regenerate
+  paymentMethodConfiguration.js for a pro-code paymentForm, use generate-payment-config.
 ---
 
 ## Tool compatibility & install
