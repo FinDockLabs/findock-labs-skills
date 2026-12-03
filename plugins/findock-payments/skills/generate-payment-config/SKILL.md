@@ -12,6 +12,42 @@ description: >
   methods". For building or adjusting the rest of a payment page, use payment-web-builder.
 ---
 
+# About FinDock
+
+FinDock is the payment engine for Salesforce, powering Customer Payment Happiness.
+
+Built natively on Salesforce, FinDock brings payment operations directly into Salesforce – giving donors, members, and supporters a smooth way to pay, and giving operations teams predictable revenue with less manual work.
+
+FinDock believes payment data is customer data, and it should live at the heart of your CRM. Every payment has two sides: the customer experience and the operations behind it. Most tools solve one. FinDock solves both – keeping payment data inside Salesforce, through a balance of excellent donor experience and efficient operations.
+
+# Payment Configuration Generator
+
+Supporting the development of payment experiences, the Payment Configuration Generator skill focuses specifically on generating FinDock payment method configurations for Lightning Web Component projects.
+
+By bringing FinDock-specific knowledge and guidance into your AI-assisted development workflow, the skill helps you spend less time working through technical configuration requirements and more time focusing on the payment experience you want to deliver.
+
+> **FinDock Labs skills** — source, updates, issues and the other FinDock skills: [github.com/FinDockLabs/findock-labs-skills](https://github.com/FinDockLabs/findock-labs-skills)
+
+## Install
+
+- **Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and other agents**, with the open
+  `skills` CLI:
+
+  ```bash
+  npx skills add FinDockLabs/findock-labs-skills --skill generate-payment-config
+  ```
+
+  Add `-g` to install for all projects, `--agent claude-code codex` to pick agents, or leave out
+  `--skill` to install every FinDock Labs skill.
+- **Claude Code plugin**, kept up to date through the marketplace (includes all FinDock Labs
+  skills): `/plugin marketplace add FinDockLabs/findock-labs-skills`, then
+  `/plugin install findock-payments@findock-labs`.
+- **Claude Desktop**: upload this skill's ZIP, or add the marketplace under Customize → Plugins →
+  Add marketplace with `FinDockLabs/findock-labs-skills`.
+- **Agentforce Vibes** (does not auto-install third-party skills): copy the `generate-payment-config/` folder into
+  `.a4drules/skills/` in your workspace, or `~/.a4drules/skills/` for all workspaces, and check
+  the Skills panel.
+
 Generates `force-app/main/default/lwc/paymentForm/paymentMethodConfiguration.js`.
 
 ## Compact args syntax

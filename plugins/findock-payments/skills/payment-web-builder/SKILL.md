@@ -13,21 +13,49 @@ description: >
   paymentMethodConfiguration.js for a pro-code paymentForm, use generate-payment-config.
 ---
 
-## Tool compatibility & install
+# About FinDock
+
+FinDock is the payment engine for Salesforce, powering Customer Payment Happiness.
+
+Built natively on Salesforce, FinDock brings payment operations directly into Salesforce – giving donors, members, and supporters a smooth way to pay, and giving operations teams predictable revenue with less manual work.
+
+FinDock believes payment data is customer data, and it should live at the heart of your CRM. Every payment has two sides: the customer experience and the operations behind it. Most tools solve one. FinDock solves both – keeping payment data inside Salesforce, through a balance of excellent donor experience and efficient operations.
+
+# Payment Web Builder
+
+Turn your ideas for payment pages, checkout experiences and online payment journeys into working solutions with FinDock-specific guidance.
+
+Whether you're using FinDock's out-of-the-box payment experiences or building a custom solution using the Payment API, equip your AI agent with the knowledge to build payment experiences in Salesforce Experience Cloud, using Salesforce Multi-Framework, or on your own website.
+
+> **FinDock Labs skills** — source, updates, issues and the other FinDock skills: [github.com/FinDockLabs/findock-labs-skills](https://github.com/FinDockLabs/findock-labs-skills)
+
+## Install
+
+- **Claude Code, Codex, GitHub Copilot, Cursor, Gemini CLI and other agents**, with the open
+  `skills` CLI:
+
+  ```bash
+  npx skills add FinDockLabs/findock-labs-skills --skill payment-web-builder
+  ```
+
+  Add `-g` to install for all projects, `--agent claude-code codex` to pick agents, or leave out
+  `--skill` to install every FinDock Labs skill.
+- **Claude Code plugin**, kept up to date through the marketplace (includes all FinDock Labs
+  skills): `/plugin marketplace add FinDockLabs/findock-labs-skills`, then
+  `/plugin install findock-payments@findock-labs`.
+- **Claude Desktop**: upload this skill's ZIP, or add the marketplace under Customize → Plugins →
+  Add marketplace with `FinDockLabs/findock-labs-skills`.
+- **Agentforce Vibes** (does not auto-install third-party skills): copy the `payment-web-builder/` folder into
+  `.a4drules/skills/` in your workspace, or `~/.a4drules/skills/` for all workspaces, and check
+  the Skills panel.
+
+## Tool compatibility
 
 This is a single skill that adapts to where it runs (see "Division of labour" below). It
 follows the open Agent Skills spec (agentskills.io) — the same `SKILL.md` + `references/`
 structure consumed by Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI,
 **Salesforce Agentforce Vibes**, and 60+ other agents, all with the same progressive loading
 (body on trigger, `references/` only when referenced).
-
-- **Most agents (Claude Code, Codex, Copilot, Cursor, …)**: install with the open `skills` CLI —
-  `npx skills add <owner>/<repo>` — which auto-detects your installed agents and links the skill
-  into each. See the repo README for global (`-g`) and per-agent (`--agent`) options.
-- **Agentforce Vibes**: Vibes does **not** auto-install third-party skills (only Salesforce's own
-  `sf-skills`). Place the `payment-web-builder/` directory (name must match the `name` field) into
-  `.a4drules/skills/` in your workspace, or `~/.a4drules/skills/` for global, and verify in the
-  Skills panel.
 
 This skill does not bundle or depend on any Salesforce CLI / `sf` tooling skill. When a task
 actually involves deploying or manipulating a Salesforce org, tell the user that Salesforce
