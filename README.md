@@ -73,17 +73,8 @@ The skills ground their code in the live FinDock docs. Wiring up the FinDock doc
 (`https://docs.findock.com/mcp`) gives the best results; without it the skills fall back to
 fetching `https://docs.findock.com` directly.
 
-**Plugin installs get it automatically.** The `findock-payments` plugin bundles the server as
-`findock-docs`, in each tool's own format:
-
-| Tool | Config file it reads |
-| --- | --- |
-| Claude Code (CLI & Desktop) | `plugins/findock-payments/.mcp.json` (via `.claude-plugin/plugin.json`) |
-| OpenAI Codex, GitHub Copilot CLI, VS Code agent plugins, Cursor | `plugins/findock-payments/mcp.json` (via the [Agent Plugins](https://agent-plugins.org) `plugin.json`) |
-| Gemini CLI | `gemini-extension.json` at the repo root: `gemini extensions install https://github.com/FinDockLabs/findock-labs-skills` (MCP only — add the skills with `npx skills`) |
-
-Marketplace manifests: `.claude-plugin/marketplace.json` (Claude Code, Copilot),
-`.agents/plugins/marketplace.json` (Codex), `.cursor-plugin/marketplace.json` (Cursor).
+**Claude Code plugin installs get it automatically.** The `findock-payments` plugin bundles the
+server as `findock-docs` in `plugins/findock-payments/.mcp.json`.
 
 The `npx skills` CLI and a manual copy into Agentforce Vibes install skills only, not MCP servers.
 For those, add the server yourself — per-tool setup is in
@@ -120,19 +111,15 @@ org-aware skills.
 findock-labs-skills/
 ├── plugins/
 │   └── findock-payments/
-│       ├── .claude-plugin/plugin.json  # Claude Code manifest
-│       ├── plugin.json                 # Agent Plugins manifest (Codex, Copilot, VS Code, Cursor)
-│       ├── .mcp.json / mcp.json        # bundled findock-docs MCP server (Claude / Agent Plugins format)
+│       ├── .claude-plugin/plugin.json
+│       ├── .mcp.json                   # bundled findock-docs MCP server
 │       └── skills/
 │           ├── payment-web-builder/      # SKILL.md + references/
 │           ├── generate-payment-config/  # SKILL.md + references/
 │           └── gm-ruleset-builder/       # SKILL.md + references/ + scripts/
 ├── scripts/                        # CI validation (see below)
 ├── .github/workflows/validate.yml
-├── .claude-plugin/marketplace.json # Claude Code (and Copilot) marketplace manifest
-├── .agents/plugins/marketplace.json # Codex marketplace manifest
-├── .cursor-plugin/marketplace.json # Cursor marketplace manifest
-├── gemini-extension.json           # Gemini CLI extension (findock-docs MCP)
+├── .claude-plugin/marketplace.json # Claude Code marketplace manifest
 ├── package.json
 └── README.md                       # this file
 ```

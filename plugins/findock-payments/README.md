@@ -49,9 +49,8 @@ and ships a validator that catches cyclic-dependency errors before the org does.
 ## Bundled MCP server
 
 The plugin ships the FinDock docs MCP server (`findock-docs` → `https://docs.findock.com/mcp`),
-so the skills can query the live docs without extra setup. It is declared once per manifest
-format: `.mcp.json` (Claude Code) and `mcp.json` (Agent Plugins: Codex, Copilot CLI, VS Code,
-Cursor). Keep both in sync, plus `gemini-extension.json` at the repo root.
+in `.mcp.json`, so the skills can query the live docs without extra setup when installed as a
+Claude Code plugin.
 
 ## Install
 
@@ -74,10 +73,8 @@ options and the Agentforce Vibes path.
 ```
 findock-payments/
 ├── .claude-plugin/
-│   └── plugin.json               Claude Code manifest
-├── plugin.json                   Agent Plugins manifest (Codex, Copilot, VS Code, Cursor)
-├── .mcp.json                     findock-docs MCP server, Claude Code format
-├── mcp.json                      findock-docs MCP server, Agent Plugins format
+│   └── plugin.json
+├── .mcp.json                     bundled findock-docs MCP server
 ├── skills/
 │   ├── payment-web-builder/
 │   ├── generate-payment-config/
