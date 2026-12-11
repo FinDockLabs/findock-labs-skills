@@ -208,6 +208,11 @@ One consequence to state honestly when handing over: unmanaged rules do **not** 
 platform updates. A managed block gets fixed and reordered by FinDock across releases; your explicit
 copy will not. That is the trade for editability.
 
+All of the above is about rules you **write**. Managed entries that are **already** in an existing
+`Rules__c` are never deleted, replaced, unrolled or stripped of their managed keys, not even on
+request and not even to break a cycle. Keep them exactly as they are, in place, and build unmanaged
+rules around them (SKILL.md, non-negotiable 3).
+
 Separately, and independent of `managed`: `processInstallment`, `forwardToSource`, `apex`,
 `sendMessage`, `guaranteedOrdering`, `handleNotification`, `processRefund` and `processPaymentIntent`
 carry `notOrderable` / `notDeletable` / `ruleTypeNotChangeable` at the *rule-type* level and are not
