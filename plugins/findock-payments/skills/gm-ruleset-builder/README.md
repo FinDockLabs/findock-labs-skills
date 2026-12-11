@@ -8,6 +8,7 @@ Guided Matching runs an ordered list of rules against each incoming payment to e
 
 - **Interviews first**: always asks whether the org has Data 360 and Agentforce (with the FinDock Agentforce package), then walks through source/destination, what arrives populated vs. what must be extracted, the primary match, multiple-match strategy, the fallback ladder, enrichment, create-if-missing, the human (Guided Review) fallback, and `processInstallment` behaviour — then restates the ladder as one numbered list for sign-off before writing any JSON.
 - **Emits unmanaged rules only** — no `managedRuleSet`, no `"managed": true`; every rule stays editable, reorderable, and deletable in the Guided Matching Setup UI.
+- **Never deletes managed rule sets** — when editing a setup that already contains FinDock-managed blocks, they are carried over untouched, even if you ask to remove them.
 - **Respects the engine's two hard behaviours** — array order *is* execution order (the Setup UI re-sorts by a dependency graph and refuses to save on a cycle), and FinDock auto-skips a rule whose output field is already filled (which is what makes a fallback ladder work).
 - **Supports the org-gated rule types**: `dataCloudQuery` (Data360 Query Rule, queries a Data 360 DMO) and `promptTemplate` (runs a Prompt Builder template and writes the answer to a field). They are used only when you confirm your org has the feature.
 - **Reads from your org**: with the Salesforce connector or the `sf` CLI it pulls existing Guided Matching Setups, field metadata, picklist values, DMO fields and prompt template names. It only reads; nothing is written back unless you explicitly ask.
@@ -47,6 +48,9 @@ The skill asks for anything missing, but the more you provide upfront the better
 - The agreed ladder as one short numbered list
 - The ruleset JSON, ready to paste into `Rules__c` on the Guided Matching Setup record
 - Where it goes and what to do next (open it once in FinDock Setup → Guided Matching to let the UI validate and re-sort), plus a plain note that the rules are unmanaged and therefore not updated by FinDock across releases
+- A short **What you built** recap in plain business language: what the setup handles, how it finds the payment, what it fills in or creates, when it sends a record to a person, and what to check before going live (for an edit: what changed)
+
+Managed rule sets already in an existing setup are never deleted, replaced or unrolled: the skill keeps them exactly as they are and builds around them.
 
 ## Connectors
 

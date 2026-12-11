@@ -49,13 +49,21 @@ Turn your payment matching requirements into matching rules with FinDock-specifi
 
 # FinDock Guided Matching — unmanaged ruleset builder
 
-Produce a JSON array that pastes straight into `Guided_Matching_Setup__c.Rules__c`. Two
+Produce a JSON array that pastes straight into `Guided_Matching_Setup__c.Rules__c`. Three
 non-negotiables:
 
 1. **Interview first.** Never guess the matching logic. The user knows their payment data; you know
    the rule engine. Ask, confirm the ladder in plain language, then emit JSON.
-2. **Everything stays unmanaged.** No `managedRuleSet` entries, no `"managed": true`. Every rule must
-   remain editable, reorderable and deletable in the Guided Matching Setup UI.
+2. **Everything you add stays unmanaged.** No new `managedRuleSet` entries, no `"managed": true`.
+   Every rule you write must remain editable, reorderable and deletable in the Guided Matching Setup
+   UI.
+3. **NEVER delete managed rule sets.** A `managedRuleSet` entry, or any rule carrying
+   `"managed": true`, that is already in an existing `Rules__c` stays in the array exactly as it is:
+   same keys, same values, same relative position. Never remove it, replace it, "unroll" it into
+   explicit rules, or strip its managed keys, and never delete a Guided Matching Setup record. This
+   holds even when the user asks for it, when it looks redundant, or when it is what blocks a save.
+   Build around it instead, and if the user wants it gone, explain that this skill will not do that
+   and why (see *Editing an existing ruleset*).
 
 Then validate with the bundled script before handing anything over. The user will test the output in
 a real org, so a ruleset that fails to save is worse than no ruleset.
@@ -181,7 +189,8 @@ create-if-missing → `manualInput` → terminal rule.
   leaves a rule without a `seqNr` and the Setup UI disables Save with the cyclic-dependency banner.
   `processInstallment` must use the literal `PROCINS`.
 - **Never emit** `forwardToSource`, `managedRuleSet`, `managed`, `managedRuleSetName`, `package`,
-  `doFirst` or `lastInManagedRuleSet`.
+  `doFirst` or `lastInManagedRuleSet` on a rule you write. Managed entries that already exist are
+  the one exception: carry them over untouched, never drop them.
 - **Never put an entry criterion on the rule's own `fieldName`.** Entry criteria gate on *input*
   fields only. The "run only when empty" behaviour is automatic.
 - **Fallback order comes from array position**, not `seqNr` — two rules writing the same field are
@@ -243,6 +252,28 @@ sf sobject describe --target-org <alias> --sobject cpm__Transaction__c      # or
 sf sobject describe --target-org <alias> --sobject cpm__Installment__c
 
 # Only when the user said the org has these features
+### Recap — always the last thing you say
+
+End every build or edit with a short recap under the heading **What you built**, so the user
+understands the result without reading the JSON. Write it for a payments or finance person, not a
+developer: business terms, not rule types or field API names. Five to eight bullets, no more:
+
+- **Handles:** which records this setup picks up (bank file lines from `<target>`, or PSP
+  notifications of type `<report type>`).
+- **Finds the payment by:** the matching steps in order, one plain phrase each (reference, then
+  end-to-end id, then the donor's IBAN).
+- **Fills in:** what it backfills (contact, payment profile, campaign), if anything.
+- **Creates:** what it creates when nothing matches, or "nothing, it stops for review".
+- **Sends to a person when:** the guided review cases, and what the reviewer is asked to do.
+- **Then:** what happens to a matched payment (collects the installment; how overpayment is booked).
+- **Left untouched:** managed rule sets that were already in the setup, if any, by name.
+- **Check before going live:** the one or two assumptions the user must verify, such as payment
+  method or processor values, or the Data 360 / Agentforce prerequisites.
+
+For an edit, say what changed compared with the existing setup (added, changed, kept) instead of
+describing the whole setup again. Do not repeat the JSON, the validator output or the paste
+instructions in the recap.
+
 sf sobject describe --target-org <alias> --sobject <Name>__dlm                # DMO fields
 sf org list metadata --target-org <alias> --metadata-type GenAiPromptTemplate  # prompt template names
 
@@ -280,9 +311,24 @@ FinDock across releases.
 Get the current `Rules__c` JSON — pull it from the org when one is connected (see *Reading from the
 org*), otherwise ask for it. Return the **complete updated array** — the user pastes the
 whole thing back. Preserve every existing `id` exactly; only new rules get new ids. Keep
-`processInstallment` last. If the pasted JSON contains `managedRuleSet` entries, leave them alone
-unless the user asks to unroll them, but say what they are and that anything inside them is
-read-only. Validate with `--allow-managed` in that case.
+`processInstallment` last.
+
+If the existing JSON contains `managedRuleSet` entries or rules with `"managed": true`, **never
+delete them** (non-negotiable 3). Copy each one into the updated array byte for byte, in the same
+position relative to the rules around it, and put new rules before or after them. Tell the user what
+they are (FinDock-maintained blocks, read-only in the UI, updated by FinDock across releases) and that
+you kept them. Validate with `--allow-managed` in that case, and before handing over, check that every
+managed entry from the original is still present and unchanged.
+
+If the user asks to remove, replace or unroll a managed rule set, do not do it. Explain that
+deleting it would drop rules FinDock maintains and updates for them, and offer what you can do
+instead: add unmanaged rules before it, so they fill the field first and the managed rules are
+skipped, or build a separate new setup. If they still want it removed, tell them to raise it with
+FinDock support rather than editing it out of `Rules__c`.
+
+If a managed block causes a cycle or blocks a save, fix it in the rules you control — reorder them,
+add `forcedExecuteAfterRule`, or drop a dependency from an unmanaged rule — never by removing the
+managed entry.
 
 For a "why won't this save" question, run the validator first and read its cycle explanation — it
 names the rules and the field each one is waiting on.
