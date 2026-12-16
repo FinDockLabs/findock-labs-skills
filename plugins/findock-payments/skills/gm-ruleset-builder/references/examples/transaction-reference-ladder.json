@@ -2,6 +2,7 @@
   {
     "ruleType": "regexp",
     "id": "Rf4Kp2-10000001",
+    "gmRulesetBuilder": "new",
     "name": "Extract payment reference from remittance info",
     "fieldName": "cpm__Payment_Reference__c",
     "fieldType": "string",
@@ -15,6 +16,7 @@
   {
     "ruleType": "normalize",
     "id": "Nz8Qw1-10000002",
+    "gmRulesetBuilder": "new",
     "name": "Normalise payment reference",
     "fieldName": "cpm__Payment_Reference__c",
     "fieldType": "string",
@@ -27,6 +29,7 @@
   {
     "ruleType": "query",
     "id": "Qa1Bc7-10000003",
+    "gmRulesetBuilder": "new",
     "name": "Find open installment by payment reference",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -64,6 +67,7 @@
   {
     "ruleType": "query",
     "id": "Qb2Cd8-10000004",
+    "gmRulesetBuilder": "new",
     "name": "Fallback: find open installment by end-to-end id",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -101,6 +105,7 @@
   {
     "ruleType": "query",
     "id": "Qc3De9-10000005",
+    "gmRulesetBuilder": "new",
     "name": "Find active payment profile by IBAN",
     "fieldName": "cpm__Payment_Profile__c",
     "fieldType": "reference",
@@ -136,6 +141,7 @@
   {
     "ruleType": "query",
     "id": "Qd4Ef0-10000006",
+    "gmRulesetBuilder": "new",
     "name": "Fallback: oldest open installment for that payment profile with matching amount",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -181,6 +187,7 @@
   {
     "ruleType": "manualInput",
     "id": "Mi5Gh1-10000007",
+    "gmRulesetBuilder": "new",
     "name": "Guided Review: pick the installment",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -211,6 +218,7 @@
   {
     "ruleType": "query",
     "id": "Qe6Ij2-10000008",
+    "gmRulesetBuilder": "new",
     "name": "Enrich: contact from the matched installment",
     "fieldName": "cpm__Contact__c",
     "fieldType": "reference",
@@ -236,6 +244,7 @@
   {
     "ruleType": "processInstallment",
     "id": "PROCINS",
+    "gmRulesetBuilder": "new",
     "name": "Process Installment",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",

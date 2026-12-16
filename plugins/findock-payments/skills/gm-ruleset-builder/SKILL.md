@@ -191,6 +191,9 @@ create-if-missing → `manualInput` → terminal rule.
 - **Never emit** `forwardToSource`, `managedRuleSet`, `managed`, `managedRuleSetName`, `package`,
   `doFirst` or `lastInManagedRuleSet` on a rule you write. Managed entries that already exist are
   the one exception: carry them over untouched, never drop them.
+- **Tag every rule you add or change** with `"gmRulesetBuilder": "new"` or `"modified"`. The
+  validator writes it for you (`--write-tags`, below); do not work it out by hand. Untouched rules
+  and managed entries get no tag. FinDock ignores the key and keeps it on save.
 - **Never put an entry criterion on the rule's own `fieldName`.** Entry criteria gate on *input*
   fields only. The "run only when empty" behaviour is automatic.
 - **Fallback order comes from array position**, not `seqNr` — two rules writing the same field are
@@ -215,8 +218,16 @@ create-if-missing → `manualInput` → terminal rule.
 Always run:
 
 ```
-python3 scripts/validate_ruleset.py <file>.json --object transaction     # or --object inbound_report
+# New ruleset
+python3 scripts/validate_ruleset.py <file>.json --object transaction --new-ruleset --write-tags
+
+# Edited ruleset: pass the untouched original (add --allow-managed if it has managed entries)
+python3 scripts/validate_ruleset.py <file>.json --object transaction --original <original>.json --write-tags
 ```
+
+Use `--object inbound_report` for Inbound Report setups. `--write-tags` sets the `gmRulesetBuilder`
+tags in `<file>.json` before validating, so hand over the JSON from that file, not an earlier draft.
+Leave all three flags off when you only inspect a ruleset you did not change.
 
 It re-implements `GuidedMatchingRuleOrderCalculator`, so it catches the cyclic-dependency error
 before the org does, and it prints **two** orders: the array order (what the engine runs) and the
@@ -303,13 +314,17 @@ uses `dataCloudQuery` or `promptTemplate`, restate the prerequisites: Data 360 w
 Agentforce + the FinDock Agentforce package + an active prompt template with that API name and input
 name. Also say that those rules make callouts and therefore split processing.
 
+Mention in one sentence that the rules you added or changed carry a `gmRulesetBuilder` tag, which does
+not affect matching and lets FinDock see how often this skill's rules are used.
+
 Say once, plainly, that these rules are unmanaged: fully editable, and therefore *not* updated by
 FinDock across releases.
 
 ## Editing an existing ruleset
 
 Get the current `Rules__c` JSON — pull it from the org when one is connected (see *Reading from the
-org*), otherwise ask for it. Return the **complete updated array** — the user pastes the
+org*), otherwise ask for it. Save it unchanged to its own file and edit a copy: the validator needs the
+original to tell new, modified and untouched rules apart. Return the **complete updated array** — the user pastes the
 whole thing back. Preserve every existing `id` exactly; only new rules get new ids. Keep
 `processInstallment` last.
 
