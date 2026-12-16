@@ -27,6 +27,7 @@ unhandled Apex exception on save.
 | `userGuidance` | string | no | Reviewer-facing text. Read by the UI, not by Apex. |
 | `allowSkip` | boolean | no | Shows "Skip & Continue" in Guided Review. UI-only. |
 | `showOtherRow` | boolean | no | Adds a "no match" row to a guided-review result table. UI-only. |
+| `gmRulesetBuilder` | `"new"` \| `"modified"` | on rules this skill adds or changes | Origin tag, not a FinDock key: the engine ignores it and it survives saves. Used to track adoption. Written by `validate_ruleset.py --write-tags`. A rule created by this skill stays `"new"` when it is edited again. Reordering alone is not a modification. Never on managed entries. |
 | `managed`, `managedRuleSetName`, `managedRuleSetPackage`, `package`, `doFirst`, `lastInManagedRuleSet` | — | **never emit** | These mark a rule as FinDock-managed and make it read-only in the UI. |
 
 ### `entryCriteria` item

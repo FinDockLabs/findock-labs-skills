@@ -20,13 +20,16 @@ returns, and that list preserves the JSON order. Nothing sorts by `seqNr` at run
 `this.rules` by `seqNr`, and posts that already-sorted array to `saveSetup`. If any rule comes back
 without a `seqNr`, Save is disabled and the cyclic-dependency banner appears.
 
-`saveSetup` itself does **not** reorder and does **not** cycle-check — it only calls
-`finalizeRuleSetup` (collapse managed blocks, strip `FWDTOSRC`). So:
+**Every other save runs the calculator too.** A trigger on the setup record
+(`GuidedMatchingSetups.reorderGuidedMatchingRuleSets`, seen in PaymentHub 3.1602.0) recalculates
+`seqNr`/`jobNr` and rewrites `cpm__Rules__c` on every insert and update. So:
 
-- **Pasting JSON straight into `cpm__Rules__c`** (Data Loader, dev console, deploy) skips the
-  reorder *and* the cycle check entirely. Your array order is the execution order, verbatim.
-- **The first time someone opens that setup in the Guided Matching UI and saves**, the calculator
-  runs, the array is re-sorted into dependency order, and a cycle blocks the save.
+- **Pasting JSON straight into `cpm__Rules__c`** (record page, Data Loader, API) recalculates the
+  numbers but does **not** move rules: the array order stays as you wrote it, and that is the
+  execution order. If the calculation fails on a cycle, the record still saves with your JSON
+  unchanged and the error only goes to the FinDock log.
+- **The first time someone opens that setup in the Guided Matching UI and saves**, the array itself is
+  re-sorted into dependency order, and a cycle blocks the save.
 
 Practical consequence: emit rules **in the order you want them to run**, and make sure the
 dependency graph is acyclic and produces that same order. Otherwise the ruleset works today and
@@ -207,6 +210,11 @@ If the user wants one of those behaviours, reproduce it as explicit rules rather
 One consequence to state honestly when handing over: unmanaged rules do **not** receive FinDock's
 platform updates. A managed block gets fixed and reordered by FinDock across releases; your explicit
 copy will not. That is the trade for editability.
+
+All of the above is about rules you **write**. Managed entries that are **already** in an existing
+`Rules__c` are never deleted, replaced, unrolled or stripped of their managed keys, not even on
+request and not even to break a cycle. Keep them exactly as they are, in place, and build unmanaged
+rules around them (SKILL.md, non-negotiable 3).
 
 Separately, and independent of `managed`: `processInstallment`, `forwardToSource`, `apex`,
 `sendMessage`, `guaranteedOrdering`, `handleNotification`, `processRefund` and `processPaymentIntent`

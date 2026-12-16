@@ -20,6 +20,11 @@ Usage:
     cat ruleset.json | python3 validate_ruleset.py --object inbound_report
     python3 validate_ruleset.py ruleset.json --allow-managed   # skip unmanaged policy checks
 
+Origin tag ("gmRulesetBuilder": "new" | "modified" on every rule this skill adds or changes):
+    python3 validate_ruleset.py ruleset.json --new-ruleset --write-tags          # new build
+    python3 validate_ruleset.py ruleset.json --original old.json --write-tags    # edit
+Without --write-tags the same flags only check that the tags are right.
+
 Exit 0 = valid, 1 = errors found.
 """
 
@@ -107,6 +112,10 @@ REQUIRED_BY_TYPE = {
     "apex": ["logicClass"],
     "sendMessage": ["handler"],
 }
+
+# Origin tag: FinDock ignores the key and keeps it on save; it is counted downstream to track adoption.
+TAG_KEY = "gmRulesetBuilder"
+TAG_VALUES = ("new", "modified")
 
 ID_RE = re.compile(r"^[A-Za-z0-9]{6}-\d{8}$")
 
@@ -223,6 +232,72 @@ def field_dependencies(rule, src):
     deps.discard(None)
     deps.discard("")
     return deps
+
+
+# ---------------------------------------------------------------------------
+# Origin tag
+# ---------------------------------------------------------------------------
+
+def is_managed(r):
+    return r.get("ruleType") == MANAGED_PSEUDO_TYPE or r.get("managed") in (True, "true")
+
+
+def expected_tags(rules, original):
+    """The tag each rule should carry (None = no tag), given the ruleset it was edited from.
+
+    Rules are paired by id. seqNr / jobNr are ignored, so moving a rule is not a modification.
+    An untouched rule keeps whatever tag it had; a rule this skill created stays "new".
+    """
+    def content(r, *also_drop):
+        return {k: v for k, v in r.items() if k not in (TAG_KEY, "seqNr", "jobNr", *also_drop)}
+
+    original = [o for o in original if isinstance(o, dict) and not is_managed(o)]
+    result = []
+    for r in rules:
+        if not isinstance(r, dict) or is_managed(r):
+            result.append(None)
+            continue
+        same_id = [o for o in original if o.get("id") and o.get("id") == r.get("id")]
+        # A rule that only got a (new) id, e.g. to repair a missing or duplicate one.
+        pool = same_id or [o for o in original if content(o, "id") == content(r, "id")]
+        if not pool:
+            result.append("new")
+            continue
+        unchanged = next((o for o in pool if content(o) == content(r)), None)
+        old_tag = (unchanged or pool[0]).get(TAG_KEY)
+        if unchanged is not None:
+            result.append(old_tag if old_tag in TAG_VALUES else None)
+        else:
+            result.append("new" if old_tag == "new" else "modified")
+    return result
+
+
+def write_tags(rules, tags):
+    for r, want in zip(rules, tags):
+        if not isinstance(r, dict) or is_managed(r):
+            continue  # managed entries are never touched, not even to clean them up
+        r.pop(TAG_KEY, None)
+        if want:
+            r[TAG_KEY] = want
+
+
+def check_tags(rules, tags):
+    """tags is None when there is nothing to compare with: then only the values are checked."""
+    errors = []
+    for i, r in enumerate(rules):
+        if not isinstance(r, dict):
+            continue
+        label = f"[{i}] {r.get('name') or r.get('ruleType') or '?'}"
+        has = r.get(TAG_KEY)
+        if is_managed(r):
+            if TAG_KEY in r:
+                errors.append(f"{label}: managed entries must not carry '{TAG_KEY}' - leave them untouched.")
+        elif TAG_KEY in r and has not in TAG_VALUES:
+            errors.append(f"{label}: '{TAG_KEY}' must be \"new\" or \"modified\", got {has!r}.")
+        elif tags is not None and has != tags[i]:
+            want = f'"{tags[i]}"' if tags[i] else "absent (rule is unchanged)"
+            errors.append(f"{label}: '{TAG_KEY}' should be {want}, got {has!r}. Run with --write-tags.")
+    return errors
 
 
 # ---------------------------------------------------------------------------
@@ -601,11 +676,21 @@ def main():
                     help="which source object the setup targets (default: transaction)")
     ap.add_argument("--allow-managed", action="store_true",
                     help="permit managedRuleSet entries and managed=true rules")
+    base = ap.add_mutually_exclusive_group()
+    base.add_argument("--new-ruleset", action="store_true",
+                      help=f"built from scratch: every rule must be tagged '{TAG_KEY}': 'new'")
+    base.add_argument("--original", metavar="FILE",
+                      help="the ruleset this one was edited from; decides which rules are new or modified")
+    ap.add_argument("--write-tags", action="store_true",
+                    help="set the tags in the ruleset file before validating "
+                         "(needs a path and --new-ruleset or --original)")
     ap.add_argument("--quiet", action="store_true", help="suppress the execution-order dump")
     args = ap.parse_args()
+    if args.write_tags and not (args.path and (args.new_ruleset or args.original)):
+        ap.error("--write-tags needs a ruleset path and --new-ruleset or --original FILE")
 
     src = "trx" if args.object in ("transaction", "trx") else "inbound_report"
-    raw = open(args.path).read() if args.path else sys.stdin.read()
+    raw = open(args.path, encoding="utf-8").read() if args.path else sys.stdin.read()
     try:
         rules = json.loads(raw)
     except json.JSONDecodeError as e:
@@ -618,7 +703,30 @@ def main():
         print("INVALID: empty ruleset.")
         sys.exit(1)
 
+    tags = None
+    if args.new_ruleset:
+        tags = expected_tags(rules, [])
+    elif args.original:
+        try:
+            with open(args.original, encoding="utf-8") as f:
+                original = json.load(f)
+        except (OSError, json.JSONDecodeError) as e:
+            print(f"INVALID: cannot read --original {args.original} - {e}")
+            sys.exit(1)
+        if not isinstance(original, list):
+            print("INVALID: --original must be a JSON array of rule objects.")
+            sys.exit(1)
+        tags = expected_tags(rules, original)
+    if args.write_tags:
+        write_tags(rules, tags)
+        with open(args.path, "w", encoding="utf-8") as f:
+            json.dump(rules, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        print(f"Tagged {args.path}: {tags.count('new')} new, {tags.count('modified')} modified, "
+              f"{tags.count(None)} untagged (unchanged or managed).\n")
+
     errors, warnings = static_checks(rules, src, args.allow_managed)
+    errors.extend(check_tags(rules, tags))
     ordered, stuck, deps, by_id = simulate_order(rules, src)
 
     if stuck:
