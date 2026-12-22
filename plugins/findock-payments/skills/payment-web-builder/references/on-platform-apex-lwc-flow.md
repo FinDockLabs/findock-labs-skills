@@ -139,12 +139,11 @@ empty body and asserts `RestContext` is restored.
 Guest-user note (public Experience Cloud pages) — REQUIRED, warn the user: for public pages the
 **FinDock | ProcessingHub must be installed AND connected** (from FinDock Setup), the **FinDock
 Integration User** permission set group must be assigned to the integration user the ProcessingHub
-is connected with, AND the **FinDock Payer** permission set group (bundles FinDock Core Experience
-Cloud Run + FinDock Experience Cloud) must be assigned to the site's guest user. When a guest user calls the Payment Intent, FinDock
+is connected with, AND the **FinDock Payer** permission set group (includes FinDock Core
+Experience Cloud Run) must be assigned to the site's guest user. When a guest user calls the Payment Intent, FinDock
 hands async processing to the ProcessingHub integration user, so without a connected ProcessingHub
 whose integration user has the FinDock Integration User permission set group, guest payments fail.
-(The Payer group is what grants the guest user's own access to `cpm.API_PaymentIntent_V2`.) See `experience-cloud.md` for the full
-warning.
+See `experience-cloud.md` for the full warning.
 
 ---
 
