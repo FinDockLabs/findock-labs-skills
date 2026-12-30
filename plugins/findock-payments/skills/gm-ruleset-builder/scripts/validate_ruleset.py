@@ -53,6 +53,10 @@ ORG_GATED_TYPES = {
     "dataCloudQuery": "Data 360 (Data Cloud) is provisioned in the org",
     "promptTemplate": "Agentforce is enabled and the FinDock Agentforce package (fdafs) is installed",
 }
+# Still registered and still runs, but FinDock no longer lets you add it: {type: replacement}.
+DEPRECATED_TYPES = {
+    "updateInstallment": "updateRecord with fieldName cpm__Installment__c",
+}
 # Pseudo-type: expands to a FinDock-managed block. Rejected unless --allow-managed.
 MANAGED_PSEUDO_TYPE = "managedRuleSet"
 
@@ -298,6 +302,33 @@ def check_tags(rules, tags):
             want = f'"{tags[i]}"' if tags[i] else "absent (rule is unchanged)"
             errors.append(f"{label}: '{TAG_KEY}' should be {want}, got {has!r}. Run with --write-tags.")
     return errors
+
+
+def check_deprecated(rules, original):
+    """Errors for deprecated rules that were added, notes for ones that were already there.
+
+    original is None when there is nothing to compare with (plain inspection): then only notes.
+    """
+    def content(r):
+        return {k: v for k, v in r.items() if k not in (TAG_KEY, "seqNr", "jobNr", "id")}
+
+    errors, notes = [], []
+    for i, r in enumerate(rules):
+        if not isinstance(r, dict) or is_managed(r) or r.get("ruleType") not in DEPRECATED_TYPES:
+            continue
+        t = r["ruleType"]
+        label = f"[{i}] {r.get('name') or t}"
+        existed = original is None or any(
+            isinstance(o, dict) and o.get("ruleType") == t
+            and ((o.get("id") and o.get("id") == r.get("id")) or content(o) == content(r))
+            for o in original)
+        if existed:
+            notes.append(f"{label}: {t} is deprecated but still runs. Offer to replace it with "
+                         f"{DEPRECATED_TYPES[t]}.")
+        else:
+            errors.append(f"{label}: {t} is deprecated and cannot be added to a ruleset. "
+                          f"Use {DEPRECATED_TYPES[t]}.")
+    return errors, notes
 
 
 # ---------------------------------------------------------------------------
@@ -703,9 +734,10 @@ def main():
         print("INVALID: empty ruleset.")
         sys.exit(1)
 
-    tags = None
+    tags = original = None
     if args.new_ruleset:
-        tags = expected_tags(rules, [])
+        original = []
+        tags = expected_tags(rules, original)
     elif args.original:
         try:
             with open(args.original, encoding="utf-8") as f:
@@ -727,6 +759,8 @@ def main():
 
     errors, warnings = static_checks(rules, src, args.allow_managed)
     errors.extend(check_tags(rules, tags))
+    deprecated_errors, deprecated_notes = check_deprecated(rules, original)
+    errors.extend(deprecated_errors)
     ordered, stuck, deps, by_id = simulate_order(rules, src)
 
     if stuck:
@@ -771,6 +805,8 @@ def main():
                     if isinstance(r, dict) and r.get("ruleType") in ORG_GATED_TYPES})
     for t in gated:
         print(f"NOTE   {t} only works when {ORG_GATED_TYPES[t]}. Confirm with the user before handing over.")
+    for n in deprecated_notes:
+        print(f"NOTE   {n}")
     for w in warnings:
         print(f"WARN   {w}")
     for e in errors:

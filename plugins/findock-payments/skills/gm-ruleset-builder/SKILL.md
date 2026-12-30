@@ -191,6 +191,10 @@ create-if-missing → `manualInput` → terminal rule.
 - **Never emit** `forwardToSource`, `managedRuleSet`, `managed`, `managedRuleSetName`, `package`,
   `doFirst` or `lastInManagedRuleSet` on a rule you write. Managed entries that already exist are
   the one exception: carry them over untouched, never drop them.
+- **Never write an `updateInstallment` rule.** That rule type is deprecated: existing ones still run,
+  but it cannot be added to new rulesets. To update the matched installment, use `updateRecord` with
+  `fieldName: "cpm__Installment__c"` (`references/rule-types.md`). Put it after every rule that looks
+  up or creates the installment.
 - **Tag every rule you add or change** with `"gmRulesetBuilder": "new"` or `"modified"`. The
   validator writes it for you (`--write-tags`, below); do not work it out by hand. Untouched rules
   and managed entries get no tag. FinDock ignores the key and keeps it on save.
@@ -263,28 +267,6 @@ sf sobject describe --target-org <alias> --sobject cpm__Transaction__c      # or
 sf sobject describe --target-org <alias> --sobject cpm__Installment__c
 
 # Only when the user said the org has these features
-### Recap — always the last thing you say
-
-End every build or edit with a short recap under the heading **What you built**, so the user
-understands the result without reading the JSON. Write it for a payments or finance person, not a
-developer: business terms, not rule types or field API names. Five to eight bullets, no more:
-
-- **Handles:** which records this setup picks up (bank file lines from `<target>`, or PSP
-  notifications of type `<report type>`).
-- **Finds the payment by:** the matching steps in order, one plain phrase each (reference, then
-  end-to-end id, then the donor's IBAN).
-- **Fills in:** what it backfills (contact, payment profile, campaign), if anything.
-- **Creates:** what it creates when nothing matches, or "nothing, it stops for review".
-- **Sends to a person when:** the guided review cases, and what the reviewer is asked to do.
-- **Then:** what happens to a matched payment (collects the installment; how overpayment is booked).
-- **Left untouched:** managed rule sets that were already in the setup, if any, by name.
-- **Check before going live:** the one or two assumptions the user must verify, such as payment
-  method or processor values, or the Data 360 / Agentforce prerequisites.
-
-For an edit, say what changed compared with the existing setup (added, changed, kept) instead of
-describing the whole setup again. Do not repeat the JSON, the validator output or the paste
-instructions in the recap.
-
 sf sobject describe --target-org <alias> --sobject <Name>__dlm                # DMO fields
 sf org list metadata --target-org <alias> --metadata-type GenAiPromptTemplate  # prompt template names
 
@@ -320,6 +302,28 @@ not affect matching and lets FinDock see how often this skill's rules are used.
 Say once, plainly, that these rules are unmanaged: fully editable, and therefore *not* updated by
 FinDock across releases.
 
+### Recap — always the last thing you say
+
+End every build or edit with a short recap under the heading **What you built**, so the user
+understands the result without reading the JSON. Write it for a payments or finance person, not a
+developer: business terms, not rule types or field API names. Five to eight bullets, no more:
+
+- **Handles:** which records this setup picks up (bank file lines from `<target>`, or PSP
+  notifications of type `<report type>`).
+- **Finds the payment by:** the matching steps in order, one plain phrase each (reference, then
+  end-to-end id, then the donor's IBAN).
+- **Fills in:** what it backfills (contact, payment profile, campaign), if anything.
+- **Creates:** what it creates when nothing matches, or "nothing, it stops for review".
+- **Sends to a person when:** the guided review cases, and what the reviewer is asked to do.
+- **Then:** what happens to a matched payment (collects the installment; how overpayment is booked).
+- **Left untouched:** managed rule sets that were already in the setup, if any, by name.
+- **Check before going live:** the one or two assumptions the user must verify, such as payment
+  method or processor values, or the Data 360 / Agentforce prerequisites.
+
+For an edit, say what changed compared with the existing setup (added, changed, kept) instead of
+describing the whole setup again. Do not repeat the JSON, the validator output or the paste
+instructions in the recap.
+
 ## Editing an existing ruleset
 
 Get the current `Rules__c` JSON — pull it from the org when one is connected (see *Reading from the
@@ -344,6 +348,11 @@ FinDock support rather than editing it out of `Rules__c`.
 If a managed block causes a cycle or blocks a save, fix it in the rules you control — reorder them,
 add `forcedExecuteAfterRule`, or drop a dependency from an unmanaged rule — never by removing the
 managed entry.
+
+If the existing JSON contains unmanaged `updateInstallment` rules, tell the user the type is
+deprecated and offer to replace each one with `updateRecord` (steps in `references/rule-types.md`).
+They still run, so leave them as they are until the user says yes. The validator prints a `NOTE` for
+them, and an error if you add one.
 
 For a "why won't this save" question, run the validator first and read its cycle explanation — it
 names the rules and the field each one is waiting on.

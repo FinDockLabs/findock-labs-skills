@@ -61,7 +61,7 @@ What you control:
 | `createContact` | + `Account__c` |
 | `createPaymentProfile` | + `Contact__c`, `Account__c`, `Account_Holder_Name__c`; `trx` also + `IBAN__c`, `BIC_Code__c`, `City__c`, `Country__c`, `Street__c`, `PostalCode__c` |
 | `createInstallment` | + `Account__c`, `Contact__c`, `Amount__c`, `Date__c`, `Payment_Profile__c`; `trx` also + `Campaign__c`, `Processor__c`, `Target__c`, `Type__c`, `Account_Holder_name__c`, `IBAN__c`, `BIC_Code__c`, `Mandate_Reference__c`, `Payment_Reference__c`, `Value_Date__c`, `Reason_Code__c`, `End_To_End_Id__c`; `ir` also + `Debit_Credit_Type__c` |
-| `updateInstallment` | **`Campaign__c` only.** It does *not* call the base method — `entryCriteria` and `fieldMapping` are ignored for ordering, and `Installment__c` is deliberately commented out. |
+| `updateInstallment` (deprecated, never write one) | **`Campaign__c` only.** It does *not* call the base method — `entryCriteria` and `fieldMapping` are ignored for ordering, and `Installment__c` is deliberately commented out. |
 | `findDuplicates` | base + `fieldMapping` field sources + `Raw_Message__c` when `ir` |
 | `processInstallment` | `Amount__c`, `Status__c`, `Date__c`, `Guided_Matching_Installment_Processed__c`, plus `Type__c`+`Reason_Code__c` (`trx`) or `Debit_Credit_Type__c` (`ir`). `Installment__c` and the multi-installment fields are deliberately excluded. Moot in practice — `id: "PROCINS"` is pulled out of the graph. |
 | `processPaymentIntent` | `Raw_Message__c`, `Payment_Intent_Id__c`, `Event_Parameters__c`, `Account__c`, `Contact__c`, `Payment_Profile__c`, `Payment_Processor__c`, `Campaign__c`, `Origin__c`, `Report_SubType__c` |
