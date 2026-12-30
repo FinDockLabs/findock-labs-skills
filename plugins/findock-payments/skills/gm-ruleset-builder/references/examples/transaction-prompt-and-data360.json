@@ -2,6 +2,7 @@
   {
     "ruleType": "promptTemplate",
     "id": "Pt7Lm3-10000001",
+    "gmRulesetBuilder": "new",
     "name": "AI: extract payment reference from free-text remittance info",
     "fieldName": "cpm__Payment_Reference__c",
     "fieldType": "string",
@@ -30,6 +31,7 @@
   {
     "ruleType": "normalize",
     "id": "Nz9Rx2-10000002",
+    "gmRulesetBuilder": "new",
     "name": "Normalise payment reference",
     "fieldName": "cpm__Payment_Reference__c",
     "fieldType": "string",
@@ -42,6 +44,7 @@
   {
     "ruleType": "query",
     "id": "Qf5Kl4-10000003",
+    "gmRulesetBuilder": "new",
     "name": "Find open installment by payment reference",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -79,6 +82,7 @@
   {
     "ruleType": "dataCloudQuery",
     "id": "Dc8Np5-10000004",
+    "gmRulesetBuilder": "new",
     "name": "Data 360: find the contact for this IBAN",
     "fieldName": "cpm__Contact__c",
     "fieldType": "reference",
@@ -104,6 +108,7 @@
   {
     "ruleType": "query",
     "id": "Qg6Mn6-10000005",
+    "gmRulesetBuilder": "new",
     "name": "Fallback: oldest open installment for that contact with matching amount",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -149,6 +154,7 @@
   {
     "ruleType": "manualInput",
     "id": "Mi7Op7-10000006",
+    "gmRulesetBuilder": "new",
     "name": "Guided Review: pick the installment",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -179,6 +185,7 @@
   {
     "ruleType": "processInstallment",
     "id": "PROCINS",
+    "gmRulesetBuilder": "new",
     "name": "Process Installment",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",

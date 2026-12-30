@@ -20,13 +20,16 @@ returns, and that list preserves the JSON order. Nothing sorts by `seqNr` at run
 `this.rules` by `seqNr`, and posts that already-sorted array to `saveSetup`. If any rule comes back
 without a `seqNr`, Save is disabled and the cyclic-dependency banner appears.
 
-`saveSetup` itself does **not** reorder and does **not** cycle-check — it only calls
-`finalizeRuleSetup` (collapse managed blocks, strip `FWDTOSRC`). So:
+**Every other save runs the calculator too.** A trigger on the setup record
+(`GuidedMatchingSetups.reorderGuidedMatchingRuleSets`, seen in PaymentHub 3.1602.0) recalculates
+`seqNr`/`jobNr` and rewrites `cpm__Rules__c` on every insert and update. So:
 
-- **Pasting JSON straight into `cpm__Rules__c`** (Data Loader, dev console, deploy) skips the
-  reorder *and* the cycle check entirely. Your array order is the execution order, verbatim.
-- **The first time someone opens that setup in the Guided Matching UI and saves**, the calculator
-  runs, the array is re-sorted into dependency order, and a cycle blocks the save.
+- **Pasting JSON straight into `cpm__Rules__c`** (record page, Data Loader, API) recalculates the
+  numbers but does **not** move rules: the array order stays as you wrote it, and that is the
+  execution order. If the calculation fails on a cycle, the record still saves with your JSON
+  unchanged and the error only goes to the FinDock log.
+- **The first time someone opens that setup in the Guided Matching UI and saves**, the array itself is
+  re-sorted into dependency order, and a cycle blocks the save.
 
 Practical consequence: emit rules **in the order you want them to run**, and make sure the
 dependency graph is acyclic and produces that same order. Otherwise the ruleset works today and
@@ -58,7 +61,7 @@ What you control:
 | `createContact` | + `Account__c` |
 | `createPaymentProfile` | + `Contact__c`, `Account__c`, `Account_Holder_Name__c`; `trx` also + `IBAN__c`, `BIC_Code__c`, `City__c`, `Country__c`, `Street__c`, `PostalCode__c` |
 | `createInstallment` | + `Account__c`, `Contact__c`, `Amount__c`, `Date__c`, `Payment_Profile__c`; `trx` also + `Campaign__c`, `Processor__c`, `Target__c`, `Type__c`, `Account_Holder_name__c`, `IBAN__c`, `BIC_Code__c`, `Mandate_Reference__c`, `Payment_Reference__c`, `Value_Date__c`, `Reason_Code__c`, `End_To_End_Id__c`; `ir` also + `Debit_Credit_Type__c` |
-| `updateInstallment` | **`Campaign__c` only.** It does *not* call the base method — `entryCriteria` and `fieldMapping` are ignored for ordering, and `Installment__c` is deliberately commented out. |
+| `updateInstallment` (deprecated, never write one) | **`Campaign__c` only.** It does *not* call the base method — `entryCriteria` and `fieldMapping` are ignored for ordering, and `Installment__c` is deliberately commented out. |
 | `findDuplicates` | base + `fieldMapping` field sources + `Raw_Message__c` when `ir` |
 | `processInstallment` | `Amount__c`, `Status__c`, `Date__c`, `Guided_Matching_Installment_Processed__c`, plus `Type__c`+`Reason_Code__c` (`trx`) or `Debit_Credit_Type__c` (`ir`). `Installment__c` and the multi-installment fields are deliberately excluded. Moot in practice — `id: "PROCINS"` is pulled out of the graph. |
 | `processPaymentIntent` | `Raw_Message__c`, `Payment_Intent_Id__c`, `Event_Parameters__c`, `Account__c`, `Contact__c`, `Payment_Profile__c`, `Payment_Processor__c`, `Campaign__c`, `Origin__c`, `Report_SubType__c` |
@@ -207,6 +210,11 @@ If the user wants one of those behaviours, reproduce it as explicit rules rather
 One consequence to state honestly when handing over: unmanaged rules do **not** receive FinDock's
 platform updates. A managed block gets fixed and reordered by FinDock across releases; your explicit
 copy will not. That is the trade for editability.
+
+All of the above is about rules you **write**. Managed entries that are **already** in an existing
+`Rules__c` are never deleted, replaced, unrolled or stripped of their managed keys, not even on
+request and not even to break a cycle. Keep them exactly as they are, in place, and build unmanaged
+rules around them (SKILL.md, non-negotiable 3).
 
 Separately, and independent of `managed`: `processInstallment`, `forwardToSource`, `apex`,
 `sendMessage`, `guaranteedOrdering`, `handleNotification`, `processRefund` and `processPaymentIntent`

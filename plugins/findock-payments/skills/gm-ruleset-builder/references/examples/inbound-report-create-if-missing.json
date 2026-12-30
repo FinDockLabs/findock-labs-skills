@@ -2,6 +2,7 @@
   {
     "ruleType": "constant",
     "id": "Ct1Aa1-20000001",
+    "gmRulesetBuilder": "new",
     "name": "Set Debit Credit Type to Credit",
     "fieldName": "cpm__Debit_Credit_Type__c",
     "fieldType": "picklist",
@@ -13,6 +14,7 @@
   {
     "ruleType": "regexp",
     "id": "Rx2Bb2-20000002",
+    "gmRulesetBuilder": "new",
     "name": "Extract payment reference",
     "fieldName": "cpm__Payment_Reference__c",
     "fieldType": "string",
@@ -26,6 +28,7 @@
   {
     "ruleType": "regexp",
     "id": "Rx3Cc3-20000003",
+    "gmRulesetBuilder": "new",
     "name": "Extract amount (cents)",
     "fieldName": "cpm__Amount__c",
     "fieldType": "currency",
@@ -40,6 +43,7 @@
   {
     "ruleType": "regexp",
     "id": "Rx4Dd4-20000004",
+    "gmRulesetBuilder": "new",
     "name": "Extract counterparty IBAN",
     "fieldName": "cpm__Account_Number__c",
     "fieldType": "string",
@@ -53,6 +57,7 @@
   {
     "ruleType": "regexp",
     "id": "Rx5Ee5-20000005",
+    "gmRulesetBuilder": "new",
     "name": "Extract account holder name",
     "fieldName": "cpm__Account_Holder_Name__c",
     "fieldType": "string",
@@ -66,6 +71,7 @@
   {
     "ruleType": "regexp",
     "id": "Rx6Ff6-20000006",
+    "gmRulesetBuilder": "new",
     "name": "Extract payment date",
     "fieldName": "cpm__Date__c",
     "fieldType": "date",
@@ -81,6 +87,7 @@
   {
     "ruleType": "query",
     "id": "Qy7Gg7-20000007",
+    "gmRulesetBuilder": "new",
     "name": "Find open installment by payment reference",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -118,6 +125,7 @@
   {
     "ruleType": "query",
     "id": "Qy9Ii9-20000009",
+    "gmRulesetBuilder": "new",
     "name": "Enrich: contact from the matched installment",
     "fieldName": "cpm__Contact__c",
     "fieldType": "reference",
@@ -144,6 +152,7 @@
   {
     "ruleType": "query",
     "id": "Qy8Hh8-20000008",
+    "gmRulesetBuilder": "new",
     "name": "Find active payment profile by IBAN",
     "fieldName": "cpm__Payment_Profile__c",
     "fieldType": "reference",
@@ -179,6 +188,7 @@
   {
     "ruleType": "query",
     "id": "Qa0Jj0-20000010",
+    "gmRulesetBuilder": "new",
     "name": "Enrich: contact from the matched payment profile",
     "fieldName": "cpm__Contact__c",
     "fieldType": "reference",
@@ -205,6 +215,7 @@
   {
     "ruleType": "manualInput",
     "id": "Mi1Kk1-20000011",
+    "gmRulesetBuilder": "new",
     "name": "Guided Review: who paid this?",
     "fieldName": "cpm__Contact__c",
     "fieldType": "reference",
@@ -219,6 +230,7 @@
   {
     "ruleType": "createPaymentProfile",
     "id": "Cp2Ll2-20000012",
+    "gmRulesetBuilder": "new",
     "name": "Create IBAN payment profile if none was found",
     "fieldName": "cpm__Payment_Profile__c",
     "fieldType": "reference",
@@ -239,6 +251,7 @@
   {
     "ruleType": "createInstallment",
     "id": "Ci3Mm3-20000013",
+    "gmRulesetBuilder": "new",
     "name": "Create installment if none was found",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",
@@ -259,6 +272,7 @@
   {
     "ruleType": "processInstallment",
     "id": "PROCINS",
+    "gmRulesetBuilder": "new",
     "name": "Process Installment",
     "fieldName": "cpm__Installment__c",
     "fieldType": "reference",

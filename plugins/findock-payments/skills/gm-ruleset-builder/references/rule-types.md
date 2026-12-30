@@ -27,6 +27,7 @@ unhandled Apex exception on save.
 | `userGuidance` | string | no | Reviewer-facing text. Read by the UI, not by Apex. |
 | `allowSkip` | boolean | no | Shows "Skip & Continue" in Guided Review. UI-only. |
 | `showOtherRow` | boolean | no | Adds a "no match" row to a guided-review result table. UI-only. |
+| `gmRulesetBuilder` | `"new"` \| `"modified"` | on rules this skill adds or changes | Origin tag, not a FinDock key: the engine ignores it and it survives saves. Used to track adoption. Written by `validate_ruleset.py --write-tags`. A rule created by this skill stays `"new"` when it is edited again. Reordering alone is not a modification. Never on managed entries. |
 | `managed`, `managedRuleSetName`, `managedRuleSetPackage`, `package`, `doFirst`, `lastInManagedRuleSet` | — | **never emit** | These mark a rule as FinDock-managed and make it read-only in the UI. |
 
 ### `entryCriteria` item
@@ -65,10 +66,13 @@ restricts it to filling blanks. `type: "field"` sources are what create ordering
 
 `constant` · `regexp` · `fixedWidthExtract` · `normalize` · `query` · `keywordSearch` ·
 `findDuplicates` · `createRecord` · `updateRecord` · `createContact` · `createPaymentProfile` ·
-`createInstallment` · `updateInstallment` · `createCampaignMember` · `updateCampaignMember` ·
+`createInstallment` · `updateInstallment` (deprecated) · `createCampaignMember` · `updateCampaignMember` ·
 `manualInput` · `apex` · `sendMessage` · `guaranteedOrdering` · `handleNotification` ·
 `processInstallment` · `processPaymentIntent` · `processRefund` · `forwardToSource` ·
 `dataCloudQuery` · `promptTemplate`
+
+**Deprecated:** `updateInstallment`. The engine still accepts it, but never write one; use
+`updateRecord` on `cpm__Installment__c`.
 
 **Org-gated:** `dataCloudQuery` and `promptTemplate` are registered in every org, but the Setup UI only
 offers them when the org has the feature — Data 360 for `dataCloudQuery`, Agentforce (plus the
@@ -217,8 +221,42 @@ rule applies it skips with "No active duplicate rules". Standard use: run it on 
 Generic DML on the record referenced by `fieldName`. `fieldType` **must** be `reference`, and the
 lookup must resolve to exactly one object, or the rule throws. `updateRecord` only queries and
 touches the fields you map. `createRecord` supports `upsertField` (an external-id field) to dedupe.
-Do not use these for Contact / Installment / Payment Profile — the dedicated types below exist and
-the setup UI hides the generic ones for those fields.
+Do not use `createRecord` for Contact / Installment / Payment Profile — use the dedicated create
+types below. There are no dedicated update types to use for them: `updateRecord` is the right rule for
+updating any of the three.
+
+Updating the matched installment:
+
+```json
+{ "ruleType": "updateRecord", "id": "Ur1Aa1-10000040", "name": "Set campaign on Installment",
+  "fieldName": "cpm__Installment__c", "fieldType": "reference", "seqNr": "8", "jobNr": "1",
+  "iconName": "standard:record_update",
+  "entryCriteria": [
+    { "id": "Ec1Aa1-10000041", "fieldName": "cpm__Campaign__c", "fieldType": "reference",
+      "comparisonOperator": "notEquals", "value": "" }
+  ],
+  "fieldMapping": {
+    "cpm__Originating_Campaign__c": { "type": "field", "fieldName": "cpm__Campaign__c" }
+  } }
+```
+
+Place it after every rule that looks up or creates the installment (including `processPaymentIntent`)
+and before `processInstallment`. If no installment was found, the rule skips by itself.
+
+- **A blank source clears the target.** A `type: "field"` mapping copies an empty value too, so without
+  the entry criterion above, a payment without a campaign would wipe the installment's campaign.
+  `onlyIfBlank: true` also prevents that, but then an existing campaign is never replaced. An entry
+  criterion gates the whole rule, so give fields with different conditions their own `updateRecord` rule.
+- **Do not map fields that `processInstallment` owns**, such as `cpm__Status__c`, `cpm__Amount__c` and
+  `cpm__Amount_Open__c`. `updateRecord` saves immediately and `processInstallment` then reads the changed
+  installment, so this alters how the payment is booked. The UI does not hide these fields.
+- **One installment only.** It updates the record in `cpm__Installment__c`, not those listed in
+  `cpm__Multiple_Installment_Ids__c`.
+
+**Cycle trap:** this rule writes `cpm__Installment__c`, so every rule that reads the installment (such as
+"Contact from Installment") waits for it. If it also maps a field that such a rule fills, the two wait on
+each other and the save fails. Set `forcedExecuteAfterRule` on the `updateRecord` rule to the `id` of the
+last rule that fills a field it maps. That also stops the enrichment rules from waiting for it.
 
 ### `createContact`
 `fieldMapping` against `Contact`, plus `upsertField` (an external-id field on Contact) to dedupe
@@ -246,11 +284,21 @@ and any custom fields.
 
 Note the wide implicit dependency set (`ordering.md` §2) — this rule is the usual cycle culprit.
 
-### `updateInstallment`
-`fieldMapping` against `Installment__c`. Copies `Campaign__c` → `Originating_Campaign__c` when
+### `updateInstallment` — deprecated, do not use
+Deprecated since the October '20 release, replaced by `updateRecord`. Existing rules still work, but the
+Setup UI no longer offers the type for any field. This section is only for reading and replacing existing rules.
+
+To replace one, with the user's agreement: keep the `id`, `fieldName` and `fieldMapping`, set
+`ruleType` to `updateRecord` and `fieldType` to `reference`. For a Transaction setup, the old rule also
+copied the campaign automatically (below). To keep that, add the campaign rule shown under `updateRecord`
+as a separate rule, and drop the old rule if its `fieldMapping` was empty. Then re-run the validator,
+because `updateRecord` does declare its `entryCriteria` and `fieldMapping` sources as dependencies and
+may move in the order.
+
+How existing rules behave: `fieldMapping` against `Installment__c`. Copies `Campaign__c` → `Originating_Campaign__c` when
 populated — **Transaction source only**; on an Inbound Report you must map
-`cpm__Originating_Campaign__c` explicitly. Auto-skip permanently off. Declares only `Campaign__c` as a dependency, which makes it a
-safe way to touch an installment late in the pipeline.
+`cpm__Originating_Campaign__c` explicitly. Auto-skip permanently off. Declares only
+`Campaign__c` as a dependency.
 
 ### `createCampaignMember` / `updateCampaignMember`
 Inbound Report only, on the text field `cpm__Campaign_Member_Id__c` (Salesforce allows no
