@@ -329,12 +329,15 @@ payment will fail at runtime for unauthenticated payers:
    group, the handed-off async processing is rejected and guest payments fail. (Setup → Users →
    [the integration user] → Permission Set Group Assignments → add **FinDock Integration User**.)
 3. **The FinDock Payer permission set group must be assigned to the site's Guest User.** FinDock
-   ships persona-based permission set **groups**; the Payer group bundles the two sets the payment
-   experience needs — **FinDock Core Experience Cloud Run** and **FinDock Experience Cloud**
-   (API name `proh__FinDock_Experience_Cloud`, from the ProcessingHub package), which grant access
-   to `cpm.API_PaymentIntent_V2`. Assign the group, not the individual sets. (History: since the
-   FinDock July '22 release the single FinDock Experience Cloud set was sufficient; the group is the
-   current framework and stays correct as FinDock adds sets to it.)
+   ships persona-based permission set **groups**; the Payer group includes **FinDock Core
+   Experience Cloud Run**, which grants the Apex class access the FinDock payment components need
+   (Pay Button, Payment Method Selector). FinDock creates the payment records in system context,
+   so the Guest User doesn't need access to FinDock objects. Assign the group, not the individual
+   sets.
+
+   If the page calls the Payment API **REST** endpoint (`/services/apexrest/cpm/v2/PaymentIntent`)
+   as the Guest User instead of using the components or Apex, the Guest User also needs access to
+   the `cpm.API_PaymentIntent_V2` Apex class through your own permission set (class access only).
 
    FinDock's *Getting started with Payment Experiences* also lists three Salesforce settings for
    guest access: **Flow access** (Setup → Flows → [flow] → Edit Access → override and enable the

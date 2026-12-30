@@ -126,9 +126,8 @@ Either way, the facts below that were verified in the example's org apply to eve
   and invocable actions too (`on-platform-apex-lwc-flow.md`).
 - **The guest user needs two assignments** for a public React site: the repo's least-privilege
   `Donation_Public_Access` permission set (execute access on the wrapper classes, **no object CRUD**)
-  and the **FinDock Payer permission set group** (bundles FinDock Core Experience Cloud Run +
-  FinDock Experience Cloud / `proh__FinDock_Experience_Cloud`). The example assigned the single
-  `proh__FinDock_Experience_Cloud` set, which works, but the group is FinDock's current framework. All Payment /
+  and the **FinDock Payer permission set group** (includes FinDock Core Experience Cloud Run, the
+  Apex class access the payment components need). All Payment /
   Installment / Gift Commitment writes happen asynchronously under the ProcessingHub integration
   user. No processor-specific permission set was needed for Stripe iDEAL / card / SEPA.
 - **Return URLs must preserve the site path prefix.** Build them client-side from the platform-injected

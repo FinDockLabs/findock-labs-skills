@@ -144,10 +144,9 @@ Work through these in order. Steps 1–2 are admin configuration; steps 3–5 ar
 5. **Guest User permissions.** FinDock ships **persona-based permission set groups** that bundle
    the underlying permission sets; assign the group, not the individual sets. For the Guest User:
    - **FinDock Payer** (permission set group) — the payer persona. It contains the underlying
-     **FinDock Core Experience Cloud Run** permission set, which is what actually grants the
-     guest access to the managed Pay Button / Payment Method Selector and
-     `cpm.API_PaymentIntent_V2`. If a guide names only "Experience Cloud Run", this group is
-     where it comes from.
+     **FinDock Core Experience Cloud Run** permission set, which grants the guest access to the
+     Apex classes behind the managed Pay Button and Payment Method Selector.
+     If a guide names only "Experience Cloud Run", this group is where it comes from.
    - **FinDockLabs Payment Guest Access** (permission set) if using the `lwc-procode` template
      components.
    - The Flow's guest permission set if exposing a template Flow (`FinDockLabs Donation Flow
